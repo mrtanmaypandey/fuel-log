@@ -49,10 +49,13 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            vcsInfo.include = false
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+    // Anyone, F-Droid included, can rebuild the released app exactly, so nothing extra goes into it.
+    dependenciesInfo { includeInApk = false }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
