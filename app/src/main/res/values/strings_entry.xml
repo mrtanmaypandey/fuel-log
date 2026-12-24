@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Refuel entry, history and expense entry screens. -->
+<resources>
+    <!-- Refuel screen -->
+    <string name="entry_refuel_add_title">Add refuel</string>
+    <string name="entry_refuel_edit_title">Edit refuel</string>
+    <string name="entry_refuel_add_title_vehicle">Add refuel · %1$s</string>
+    <string name="entry_refuel_edit_title_vehicle">Edit refuel · %1$s</string>
+    <string name="entry_refuel_delete_cd">Delete refuel</string>
+    <string name="entry_refuel_save">Save refuel</string>
+    <string name="entry_odometer">Odometer</string>
+    <string name="entry_odometer_error">Enter the odometer reading</string>
+    <string name="entry_odometer_since_last">+%1$s km since last refuel</string>
+    <string name="entry_odometer_last_reading">Last reading: %1$s</string>
+    <string name="entry_odometer_hint">The reading on the meter right now</string>
+    <string name="entry_amount_paid">Amount paid</string>
+    <string name="entry_price_per_litre">Price per litre</string>
+    <string name="entry_litres">Litres</string>
+    <string name="entry_calculated">Calculated</string>
+    <string name="entry_two_of_three_hint">Fill in any two of amount, price and litres; the third is worked out.</string>
+    <string name="entry_fuel_light">Fuel light was on</string>
+    <string name="entry_fuel_light_detail">Tick when the reserve light is on at the pump. Gives exact mileage without filling up.</string>
+    <string name="entry_tank_full">Tank filled up</string>
+    <string name="entry_tank_full_detail">Tick if you filled the tank to the top.</string>
+    <string name="entry_override">I\'m correcting a mistake</string>
+    <string name="entry_override_detail">Save anyway, for example when fixing an earlier wrong entry.</string>
+    <string name="entry_station_label">Petrol pump (optional)</string>
+    <string name="entry_note_label">Note (optional)</string>
+    <string name="entry_entered_by">Entered by %1$s on %2$s</string>
+    <string name="entry_refuel_delete_title">Delete this refuel?</string>
+    <string name="entry_refuel_delete_body">It will be removed from history and totals.</string>
+    <string name="entry_issue_below_start">Lower than this vehicle\'s starting reading (%1$s).</string>
+    <string name="entry_issue_below_previous">Lower than the reading on %1$s (%2$s). Odometers only go up.</string>
+    <string name="entry_issue_above_next">Higher than the later reading on %1$s (%2$s). Check the date or the reading.</string>
+    <string name="entry_issue_over_tank">%1$s is more than the %2$s L tank holds.</string>
+    <string name="entry_issue_price_jump">Price is %1$d%% different from last time (%2$s). Did it change?</string>
+    <string name="entry_issue_long_gap">That\'s %1$s since the last refuel, over 3× your usual %2$s. Check for a typo.</string>
+    <string name="entry_issue_error_cd">Error</string>
+    <string name="entry_issue_warning_cd">Warning</string>
+
+    <!-- History screen -->
+    <string name="entry_history_title">History</string>
+    <string name="entry_add_refuel">Add refuel</string>
+    <string name="entry_add_expense">Add expense</string>
+    <string name="entry_tab_refuels">Refuels</string>
+    <string name="entry_tab_expenses">Expenses</string>
+    <string name="entry_refuels_empty">No refuels yet.</string>
+    <string name="entry_expenses_empty">No expenses yet. Add services, repairs, insurance and other costs here.</string>
+    <string name="entry_refuel_deleted">Refuel deleted</string>
+    <string name="entry_expense_deleted">Expense deleted</string>
+
+    <!-- Expense edit screen -->
+    <string name="entry_expense_add_title">Add expense</string>
+    <string name="entry_expense_edit_title">Edit expense</string>
+    <string name="entry_expense_add_title_vehicle">Add expense · %1$s</string>
+    <string name="entry_expense_edit_title_vehicle">Edit expense · %1$s</string>
+    <string name="entry_expense_delete_cd">Delete expense</string>
+    <string name="entry_expense_save">Save expense</string>
+    <string name="entry_category">Category</string>
+    <string name="entry_amount">Amount</string>
+    <string name="entry_amount_error">Enter the amount paid</string>
+    <string name="entry_odometer_optional">Odometer (optional)</string>
+    <string name="entry_odometer_optional_hint">Helps service reminders know the current reading</string>
+    <string name="entry_expense_note_placeholder">e.g. Oil change at Honda service centre</string>
+    <string name="entry_expense_delete_title">Delete this expense?</string>
+</resources>

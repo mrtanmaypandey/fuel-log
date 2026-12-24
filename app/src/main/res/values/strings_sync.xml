@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_title">Sync with another phone</string>
+    <string name="sync_look_again">Look again for phones</string>
+    <string name="sync_intro">This phone is \"%1$s\". Keep Fuel Log open on both phones, on the same Wi-Fi, or with one phone connected to the other\'s hotspot. No internet is used.</string>
+    <string name="sync_blocked">This phone isn\'t letting Fuel Log use the network, so it can\'t sync. Check the app\'s network or data permissions in the phone\'s settings (on Xiaomi: Settings > Apps > Fuel Log > Restrict data usage, and allow Wi-Fi).</string>
+    <string name="sync_no_network">Not connected to Wi-Fi or a hotspot. Turn on your hotspot, or join the other phone\'s hotspot.</string>
+    <string name="sync_paired_phones">Paired phones</string>
+    <string name="sync_none_yet">None yet. Pair below.</string>
+    <string name="sync_pair_new">Pair a new phone</string>
+    <string name="sync_pair_new_help">On one phone, show a code. On the other, tap that phone below and type the code. You only do this once.</string>
+    <string name="sync_show_code">Show a pairing code</string>
+    <string name="sync_nearby">Nearby phones to pair with</string>
+    <string name="sync_looking">Looking… Open Sync on the other phone too.</string>
+    <string name="sync_pair_with">Pair with %1$s</string>
+    <string name="sync_forget_title">Forget %1$s?</string>
+    <string name="sync_forget_body">It won\'t sync with this phone until you pair again. No refuels or other data are deleted.</string>
+    <string name="sync_forget">Forget</string>
+    <string name="sync_status_working">Syncing with %1$s…</string>
+    <string name="sync_status_done">Synced with %1$s at %2$s. %3$s</string>
+    <string name="sync_last_synced">Last synced %1$s</string>
+    <string name="sync_not_synced_yet">Not synced yet</string>
+    <string name="sync_state_nearby">%1$s · nearby</string>
+    <string name="sync_state_not_nearby">%1$s · not found nearby</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_pairing_code">Pairing code</string>
+    <string name="sync_pairing_code_spoken">Pairing code %1$s</string>
+    <string name="sync_code_help">Type this on the other phone. Keep this screen open.</string>
+    <string name="sync_stop_pairing">Stop pairing</string>
+    <string name="sync_enter_title">Pair with %1$s</string>
+    <string name="sync_enter_body">On %1$s, open Sync and tap \"Show a pairing code\". Type that code here.</string>
+    <string name="sync_code_label">6-digit code</string>
+    <string name="sync_pair_and_sync">Pair and sync</string>
+    <string name="sync_done_paired">Paired. %1$s</string>
+    <string name="sync_toast_synced">Synced with %1$s. %2$s</string>
+    <string name="sync_err_wrong_code">That code didn\'t match. Check the code on %1$s and try again.</string>
+    <string name="sync_err_not_accepting">%1$s isn\'t showing a pairing code. Tap \"Show a pairing code\" on it first.</string>
+    <string name="sync_err_not_paired">%1$s doesn\'t know this phone any more. Pair again with a code.</string>
+    <string name="sync_err_busy">%1$s is busy syncing. Try again in a moment.</string>
+    <string name="sync_err_version">The two phones have different versions of Fuel Log. Update both.</string>
+    <string name="sync_err_unreachable">Couldn\'t reach %1$s. Keep Fuel Log open on both phones, on the same Wi-Fi or hotspot.</string>
+    <string name="sync_err_other_wrong_code">Another phone typed a wrong code.</string>
+    <string name="sync_report_none">Already up to date. Nothing new.</string>
+    <string name="sync_report_sentence">%1$s.</string>
+    <string name="sync_report_separator">, </string>
+    <plurals name="sync_vehicles_new"><item quantity="one">%d new vehicle</item><item quantity="other">%d new vehicles</item></plurals>
+    <plurals name="sync_vehicles_updated"><item quantity="one">%d updated vehicle</item><item quantity="other">%d updated vehicles</item></plurals>
+    <plurals name="sync_vehicles_removed"><item quantity="one">%d removed vehicle</item><item quantity="other">%d removed vehicles</item></plurals>
+    <plurals name="sync_refuels_new"><item quantity="one">%d new refuel</item><item quantity="other">%d new refuels</item></plurals>
+    <plurals name="sync_refuels_updated"><item quantity="one">%d updated refuel</item><item quantity="other">%d updated refuels</item></plurals>
+    <plurals name="sync_refuels_removed"><item quantity="one">%d removed refuel</item><item quantity="other">%d removed refuels</item></plurals>
+    <plurals name="sync_expenses_new"><item quantity="one">%d new expense</item><item quantity="other">%d new expenses</item></plurals>
+    <plurals name="sync_expenses_updated"><item quantity="one">%d updated expense</item><item quantity="other">%d updated expenses</item></plurals>
+    <plurals name="sync_expenses_removed"><item quantity="one">%d removed expense</item><item quantity="other">%d removed expenses</item></plurals>
+    <plurals name="sync_reminders_new"><item quantity="one">%d new reminder or document</item><item quantity="other">%d new reminders and documents</item></plurals>
+    <plurals name="sync_reminders_updated"><item quantity="one">%d updated reminder or document</item><item quantity="other">%d updated reminders and documents</item></plurals>
+    <plurals name="sync_reminders_removed"><item quantity="one">%d removed reminder or document</item><item quantity="other">%d removed reminders and documents</item></plurals>
+</resources>

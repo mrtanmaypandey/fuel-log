@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Refuel entry, history and expense entry screens. -->
+<resources>
+    <!-- Refuel screen -->
+    <string name="entry_refuel_add_title">रिफ्यूल जोड़ें</string>
+    <string name="entry_refuel_edit_title">रिफ्यूल बदलें</string>
+    <string name="entry_refuel_add_title_vehicle">रिफ्यूल जोड़ें · %1$s</string>
+    <string name="entry_refuel_edit_title_vehicle">रिफ्यूल बदलें · %1$s</string>
+    <string name="entry_refuel_delete_cd">फ्यूल एंट्री हटाएं</string>
+    <string name="entry_refuel_save">सेव करें</string>
+    <string name="entry_odometer">ओडोमीटर</string>
+    <string name="entry_odometer_error">ओडोमीटर की रीडिंग डालें</string>
+    <string name="entry_odometer_since_last">पिछली बार से +%1$s km</string>
+    <string name="entry_odometer_last_reading">पिछली रीडिंग: %1$s</string>
+    <string name="entry_odometer_hint">मीटर पर अभी की रीडिंग</string>
+    <string name="entry_amount_paid">चुकाई गई रकम</string>
+    <string name="entry_price_per_litre">प्रति लीटर कीमत</string>
+    <string name="entry_litres">लीटर</string>
+    <string name="entry_calculated">अपने आप निकाला गया</string>
+    <string name="entry_two_of_three_hint">रकम, कीमत और लीटर में से कोई भी दो भरें; तीसरा अपने आप निकल आएगा।</string>
+    <string name="entry_fuel_light">फ्यूल लाइट जल रही थी</string>
+    <string name="entry_fuel_light_detail">पंप पर रिज़र्व लाइट जल रही हो तो टिक करें। टैंक फुल किए बिना भी सही माइलेज निकलता है।</string>
+    <string name="entry_tank_full">टैंक फुल कराया</string>
+    <string name="entry_tank_full_detail">टैंक पूरा भरवाया हो तो टिक करें।</string>
+    <string name="entry_override">यह गलती सुधारने के लिए है</string>
+    <string name="entry_override_detail">फिर भी सेव करें, जैसे पुरानी गलत एंट्री ठीक करते समय।</string>
+    <string name="entry_station_label">पेट्रोल पंप (ज़रूरी नहीं)</string>
+    <string name="entry_note_label">नोट (ज़रूरी नहीं)</string>
+    <string name="entry_entered_by">%1$s ने %2$s को जोड़ा</string>
+    <string name="entry_refuel_delete_title">यह एंट्री हटाएं?</string>
+    <string name="entry_refuel_delete_body">यह हिस्ट्री और कुल हिसाब से हट जाएगी।</string>
+    <string name="entry_issue_below_start">यह गाड़ी की शुरुआती रीडिंग (%1$s) से कम है।</string>
+    <string name="entry_issue_below_previous">%1$s की रीडिंग (%2$s) से कम है। ओडोमीटर घटता नहीं है।</string>
+    <string name="entry_issue_above_next">%1$s की बाद वाली रीडिंग (%2$s) से ज़्यादा है। तारीख या रीडिंग जांचें।</string>
+    <string name="entry_issue_over_tank">%1$s, %2$s L के टैंक से ज़्यादा है।</string>
+    <string name="entry_issue_price_jump">कीमत पिछली बार (%2$s) से %1$d%% अलग है। क्या दाम बदले?</string>
+    <string name="entry_issue_long_gap">पिछली बार से %1$s चल चुके हैं, जो आपके आम %2$s से 3 गुना से ज़्यादा है। गलती तो नहीं?</string>
+    <string name="entry_issue_error_cd">गलती</string>
+    <string name="entry_issue_warning_cd">चेतावनी</string>
+
+    <!-- History screen -->
+    <string name="entry_history_title">हिस्ट्री</string>
+    <string name="entry_add_refuel">फ्यूल जोड़ें</string>
+    <string name="entry_add_expense">खर्च जोड़ें</string>
+    <string name="entry_tab_refuels">फ्यूल</string>
+    <string name="entry_tab_expenses">खर्चे</string>
+    <string name="entry_refuels_empty">अभी कोई फ्यूल एंट्री नहीं है।</string>
+    <string name="entry_expenses_empty">अभी कोई खर्च नहीं है। यहां सर्विस, रिपेयर, बीमा और दूसरे खर्चे जोड़ें।</string>
+    <string name="entry_refuel_deleted">फ्यूल एंट्री हटाई गई</string>
+    <string name="entry_expense_deleted">खर्च हटाया गया</string>
+
+    <!-- Expense edit screen -->
+    <string name="entry_expense_add_title">खर्च जोड़ें</string>
+    <string name="entry_expense_edit_title">खर्च बदलें</string>
+    <string name="entry_expense_add_title_vehicle">खर्च जोड़ें · %1$s</string>
+    <string name="entry_expense_edit_title_vehicle">खर्च बदलें · %1$s</string>
+    <string name="entry_expense_delete_cd">खर्च हटाएं</string>
+    <string name="entry_expense_save">खर्च सेव करें</string>
+    <string name="entry_category">श्रेणी</string>
+    <string name="entry_amount">रकम</string>
+    <string name="entry_amount_error">चुकाई गई रकम डालें</string>
+    <string name="entry_odometer_optional">ओडोमीटर (ज़रूरी नहीं)</string>
+    <string name="entry_odometer_optional_hint">इससे सर्विस रिमाइंडर को मौजूदा रीडिंग पता रहती है</string>
+    <string name="entry_expense_note_placeholder">जैसे: होंडा सर्विस सेंटर पर ऑयल चेंज</string>
+    <string name="entry_expense_delete_title">यह खर्च हटाएं?</string>
+</resources>

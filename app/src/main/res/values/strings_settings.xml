@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_device">This device</string>
+    <string name="settings_device_name">Device name</string>
+    <string name="settings_device_name_hint">Shown as \"by …\" on refuels entered here, e.g. \"Car phone\".</string>
+    <string name="settings_currency">Currency symbol</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_phone_setting">Phone setting</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_section_archived">Archived vehicles</string>
+    <string name="settings_none">None</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_text">Fuel Log %1$s. All data stays on this device. No account, no internet, no ads.</string>
+
+    <string name="settings_section_backup">Backup</string>
+    <string name="settings_backup_hint">Saves everything to a file you choose. Restore it on a new phone or after reinstalling.</string>
+    <string name="settings_backup_now">Back up now</string>
+    <string name="settings_restore_or_import">Restore or import a file</string>
+    <string name="settings_auto_off">Weekly automatic backup: off</string>
+    <string name="settings_auto_on">Weekly automatic backup: on</string>
+    <string name="settings_auto_on_last">Weekly automatic backup: on · last %1$s</string>
+    <string name="settings_auto_choose_folder">Choose a folder for weekly backups</string>
+    <string name="settings_auto_turn_off">Turn off weekly backup</string>
+    <string name="settings_section_share">Share with another phone</string>
+    <string name="settings_share_hint">On the same Wi-Fi or hotspot, sync directly. Pair once with a code; after that it syncs by itself whenever both apps are open.</string>
+    <string name="settings_sync_with_phone">Sync with another phone</string>
+    <string name="settings_share_file_hint">No shared network? Send a locked file over WhatsApp, Bluetooth or anything else. On the other phone, use \"Restore or import a file\" and type the same code.</string>
+    <string name="settings_send_sync_file">Send sync file</string>
+    <string name="settings_section_export">Export to spreadsheet</string>
+    <string name="settings_export_refuels">Export refuels (CSV)</string>
+    <string name="settings_export_expenses">Export expenses (CSV)</string>
+
+    <string name="settings_working">Working…</string>
+    <string name="settings_restore_title">Restore this backup?</string>
+    <string name="settings_restore_has">It has %1$s, from %2$s on %3$s at %4$s.</string>
+    <string name="settings_restore_explain">Merge adds what\'s new and keeps everything already here. Replace deletes what\'s on this device first.</string>
+    <string name="settings_restore_safety">A copy of your current data is kept inside the app either way.</string>
+    <string name="settings_merge">Merge</string>
+    <string name="settings_replace">Replace</string>
+    <string name="settings_code_title_export">Choose a sync code</string>
+    <string name="settings_code_hint_export">The other phone needs this exact code to open the file. Tell it to them in person, not in the same message as the file.</string>
+    <string name="settings_code_title_import">Enter the sync code</string>
+    <string name="settings_code_hint_import">The code chosen on the phone that sent this file.</string>
+    <string name="settings_code_label">Code (at least %1$d characters)</string>
+    <string name="settings_code_wrong">That code doesn\'t open this file.</string>
+
+    <string name="settings_err_title_file">Can\'t use this file</string>
+    <string name="settings_err_title_generic">Something went wrong</string>
+    <string name="settings_err_not_backup">This isn\'t a Fuel Log backup file.</string>
+    <string name="settings_err_newer">This file was made by a newer version of Fuel Log. Update the app first.</string>
+    <string name="settings_err_not_sync">This isn\'t a Fuel Log sync file.</string>
+    <string name="settings_err_too_big">This file is too big to be a Fuel Log backup or sync file.</string>
+    <string name="settings_err_open_write">Couldn\'t open the file for writing</string>
+    <string name="settings_err_open">Couldn\'t open the file</string>
+
+    <string name="settings_msg_backup_saved_title">Backup saved</string>
+    <string name="settings_msg_backup_saved">Saved %1$s. Keep the file somewhere safe, like Google Drive or a computer.</string>
+    <string name="settings_msg_restored_title">Restored</string>
+    <string name="settings_msg_restored">This device now has %1$s from the backup.</string>
+    <string name="settings_msg_merged_title">Merged</string>
+    <string name="settings_msg_exported_title">Exported</string>
+    <plurals name="settings_msg_exported_refuels">
+        <item quantity="one">Saved %1$d refuel as a spreadsheet file (CSV).</item>
+        <item quantity="other">Saved %1$d refuels as a spreadsheet file (CSV).</item>
+    </plurals>
+    <plurals name="settings_msg_exported_expenses">
+        <item quantity="one">Saved %1$d expense as a spreadsheet file (CSV).</item>
+        <item quantity="other">Saved %1$d expenses as a spreadsheet file (CSV).</item>
+    </plurals>
+    <string name="settings_msg_sync_imported_title">Sync file imported</string>
+    <string name="settings_msg_sync_imported">From %1$s: %2$s</string>
+    <string name="settings_msg_auto_on_title">Weekly backup on</string>
+    <string name="settings_msg_auto_on">A backup was saved to that folder now, and a new one will be saved every week. The newest %1$d are kept.</string>
+    <string name="settings_msg_auto_fail_title">Can\'t write there</string>
+    <string name="settings_msg_auto_fail">Choose a different folder.</string>
+
+    <string name="settings_summary">%1$s, %2$s and %3$s</string>
+    <plurals name="settings_count_vehicles">
+        <item quantity="one">%1$d vehicle</item>
+        <item quantity="other">%1$d vehicles</item>
+    </plurals>
+    <plurals name="settings_count_refuels">
+        <item quantity="one">%1$d refuel</item>
+        <item quantity="other">%1$d refuels</item>
+    </plurals>
+    <plurals name="settings_count_expenses">
+        <item quantity="one">%1$d expense</item>
+        <item quantity="other">%1$d expenses</item>
+    </plurals>
+</resources>

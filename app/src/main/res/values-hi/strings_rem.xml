@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rem_screen_title">रिमाइंडर</string>
+    <string name="rem_screen_title_vehicle">रिमाइंडर · %1$s</string>
+    <string name="rem_section_service">सर्विस</string>
+    <string name="rem_current_reading">मौजूदा रीडिंग %1$s</string>
+    <string name="rem_empty_service">तेल बदलवाना, सर्विस और ऐसे दूसरे काम जोड़ें जो हर कुछ km या महीनों में कराने होते हैं।</string>
+    <string name="rem_add_service">सर्विस रिमाइंडर जोड़ें</string>
+    <string name="rem_section_documents">दस्तावेज़</string>
+    <string name="rem_documents_subtitle">एक्सपायरी से 30, 7 और 1 दिन पहले आपको नोटिफ़िकेशन मिलेगा</string>
+    <string name="rem_empty_documents">बीमा, PUC और एक्सपायरी तारीख़ वाले दूसरे कागज़ात जोड़ें।</string>
+    <string name="rem_add_document">दस्तावेज़ जोड़ें</string>
+    <string name="rem_marked_done">%1$s पूरा हुआ</string>
+    <string name="rem_log_cost">खर्च जोड़ें</string>
+    <string name="rem_mark_done">पूरा हुआ</string>
+    <string name="rem_mark_done_title">\"%1$s\" पूरा हुआ</string>
+    <string name="rem_mark_done_body">अगली बार की गिनती यहीं से शुरू होगी।</string>
+    <string name="rem_odometer_when_done">पूरा होने पर ओडोमीटर</string>
+    <string name="rem_done">हो गया</string>
+
+    <string name="rem_status_ok">ठीक है</string>
+    <string name="rem_status_valid">वैध</string>
+    <string name="rem_status_due_soon">जल्द ड्यू</string>
+    <string name="rem_status_overdue">समय निकल गया</string>
+
+    <string name="rem_no_interval">अंतराल तय नहीं है</string>
+    <string name="rem_in_km">%1$s बाद</string>
+    <string name="rem_km_ago">%1$s पहले</string>
+    <plurals name="rem_in_days">
+        <item quantity="one">%1$d दिन बाद</item>
+        <item quantity="other">%1$d दिन बाद</item>
+    </plurals>
+    <plurals name="rem_days_ago">
+        <item quantity="one">%1$d दिन पहले</item>
+        <item quantity="other">%1$d दिन पहले</item>
+    </plurals>
+    <string name="rem_tomorrow">कल</string>
+    <string name="rem_today">आज</string>
+    <string name="rem_due_one">%1$s ड्यू</string>
+    <string name="rem_due_two">%1$s या %2$s ड्यू</string>
+    <string name="rem_was_due_one">%1$s ड्यू था</string>
+    <string name="rem_was_due_two">%1$s या %2$s ड्यू था</string>
+
+    <string name="rem_card_at">%1$s पर</string>
+    <string name="rem_card_by">%1$s तक</string>
+    <string name="rem_card_last_done">पिछली बार %1$s, %2$s</string>
+
+    <plurals name="rem_doc_expired">
+        <item quantity="one">%2$s को एक्सपायर हुआ (%1$d दिन पहले)</item>
+        <item quantity="other">%2$s को एक्सपायर हुआ (%1$d दिन पहले)</item>
+    </plurals>
+    <string name="rem_doc_expires_today">आज एक्सपायर हो रहा है</string>
+    <plurals name="rem_doc_expires_in">
+        <item quantity="one">%2$s को एक्सपायर होगा (%1$d दिन बाद)</item>
+        <item quantity="other">%2$s को एक्सपायर होगा (%1$d दिन बाद)</item>
+    </plurals>
+    <string name="rem_document_default_name">दस्तावेज़</string>
+
+    <string name="rem_edit_add_title">सर्विस रिमाइंडर जोड़ें</string>
+    <string name="rem_edit_title">रिमाइंडर बदलें</string>
+    <string name="rem_delete_reminder_cd">रिमाइंडर हटाएँ</string>
+    <string name="rem_suggestions">%1$s के लिए सुझाव</string>
+    <string name="rem_suggestions_note">सुझाए गए अंतराल आम तौर पर इतने ही होते हैं; अपनी गाड़ी का मैनुअल ज़रूर देखें।</string>
+    <string name="rem_field_what">क्या</string>
+    <string name="rem_field_what_hint">जैसे इंजन ऑयल</string>
+    <string name="rem_repeat_every">हर कितने बाद दोहराएँ</string>
+    <string name="rem_field_distance">दूरी</string>
+    <string name="rem_field_time">समय</string>
+    <string name="rem_unit_months">महीने</string>
+    <string name="rem_interval_error">दूरी, समय या दोनों भरें।</string>
+    <string name="rem_interval_hint">जो पहले पूरा हो जाए। सिर्फ़ एक का इस्तेमाल करना हो तो दूसरा खाली छोड़ दें।</string>
+    <string name="rem_last_done">पिछली बार कब हुआ</string>
+    <string name="rem_last_odometer">पिछली बार का ओडोमीटर</string>
+    <string name="rem_date_on">तारीख़</string>
+    <string name="rem_delete_reminder_q">यह रिमाइंडर हटाएँ?</string>
+
+    <string name="rem_doc_add_title">दस्तावेज़ जोड़ें</string>
+    <string name="rem_doc_edit_title">दस्तावेज़ बदलें</string>
+    <string name="rem_delete_document_cd">दस्तावेज़ हटाएँ</string>
+    <string name="rem_field_type">प्रकार</string>
+    <string name="rem_field_name">नाम</string>
+    <string name="rem_date_expires">एक्सपायरी</string>
+    <string name="rem_field_note">नोट (ज़रूरी नहीं)</string>
+    <string name="rem_field_note_hint">जैसे पॉलिसी नंबर, बीमा कंपनी</string>
+    <string name="rem_delete_document_q">यह दस्तावेज़ हटाएँ?</string>
+
+    <string name="rem_tpl_engine_oil">इंजन ऑयल</string>
+    <string name="rem_tpl_engine_oil_filter">इंजन ऑयल और फ़िल्टर</string>
+    <string name="rem_tpl_general_service">जनरल सर्विस</string>
+    <string name="rem_tpl_air_filter">एयर फ़िल्टर</string>
+    <string name="rem_tpl_spark_plug">स्पार्क प्लग</string>
+    <string name="rem_tpl_brake_check">ब्रेक की जाँच</string>
+    <string name="rem_tpl_tyre_rotation">टायर रोटेशन</string>
+    <string name="rem_tpl_coolant">कूलेंट</string>
+    <string name="rem_tpl_brake_fluid">ब्रेक फ़्लूइड</string>
+
+    <string name="rem_notif_channel_name">सर्विस और दस्तावेज़ रिमाइंडर</string>
+    <string name="rem_notif_status_detail">%1$s · %2$s</string>
+    <string name="rem_notif_title">%1$s: %2$s</string>
+    <plurals name="rem_notif_doc_expired">
+        <item quantity="one">%1$d दिन पहले एक्सपायर हुआ (%2$s)</item>
+        <item quantity="other">%1$d दिन पहले एक्सपायर हुआ (%2$s)</item>
+    </plurals>
+    <string name="rem_notif_doc_today">आज एक्सपायर हो रहा है</string>
+    <string name="rem_notif_doc_tomorrow">कल एक्सपायर होगा</string>
+    <plurals name="rem_notif_doc_in">
+        <item quantity="one">%1$d दिन में एक्सपायर होगा (%2$s)</item>
+        <item quantity="other">%1$d दिन में एक्सपायर होगा (%2$s)</item>
+    </plurals>
+</resources>

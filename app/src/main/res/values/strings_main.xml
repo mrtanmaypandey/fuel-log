@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_compare">Compare</string>
+    <string name="main_settings">Settings</string>
+    <string name="main_empty_title">No vehicles yet</string>
+    <string name="main_empty_body">Add your car or scooter, then log the odometer reading and amount paid each time you refuel.</string>
+    <string name="main_add_vehicle">Add a vehicle</string>
+    <string name="main_tip_title">Tip for fixed-amount refuels</string>
+    <string name="main_tip_body">If you pay ₹200 or ₹500 instead of filling up, tick \"Fuel light was on\" whenever it is. That gives exact mileage without ever filling the tank.</string>
+    <string name="main_add_refuel">Add refuel</string>
+    <string name="main_add_expense">Add expense</string>
+    <string name="main_reminders">Reminders</string>
+    <string name="main_reminders_count">Reminders (%1$d)</string>
+    <string name="main_recent_refuels">Recent refuels</string>
+    <string name="main_see_all">See all</string>
+    <string name="main_no_refuels">No refuels yet. Tap \"Add refuel\" next time you\'re at the pump.</string>
+    <string name="main_summary_line">%1$s · %2$s · last reading %3$s</string>
+    <string name="main_edit_vehicle">Edit vehicle</string>
+    <string name="main_avg_mileage">Average mileage</string>
+    <plurals name="main_shows_after">
+        <item quantity="one">Shows after %d refuel.</item>
+        <item quantity="other">Shows after %d refuels.</item>
+    </plurals>
+    <string name="main_cost_per_km">Fuel cost per km</string>
+    <string name="main_fuel_this_month">Fuel this month</string>
+    <string name="main_light_expected">Fuel light expected around</string>
+    <string name="main_plan_refuel">Plan to refuel around</string>
+    <string name="main_stats_charts">Stats &amp; charts</string>
+    <string name="main_and_more">and %1$d more</string>
+    <string name="main_due_document">Document</string>
+    <plurals name="main_doc_expired_days_ago">
+        <item quantity="one">Expired %d day ago</item>
+        <item quantity="other">Expired %d days ago</item>
+    </plurals>
+    <string name="main_doc_expires_today">Expires today</string>
+    <plurals name="main_doc_expires_in_days">
+        <item quantity="one">Expires in %d day</item>
+        <item quantity="other">Expires in %d days</item>
+    </plurals>
+    <string name="main_vehicle_add_title">Add vehicle</string>
+    <string name="main_vehicle_name">Name</string>
+    <string name="main_vehicle_name_hint">e.g. Swift, Activa</string>
+    <string name="main_vehicle_name_error">Give it a name</string>
+    <string name="main_vehicle_type">Type</string>
+    <string name="main_vehicle_fuel">Fuel</string>
+    <string name="main_vehicle_odo">Odometer reading today</string>
+    <string name="main_vehicle_odo_error">Enter the reading shown on the meter</string>
+    <string name="main_vehicle_odo_hint">Refuels can\'t be logged below this reading</string>
+    <string name="main_vehicle_tank">Tank size</string>
+    <string name="main_vehicle_reserve">Reserve</string>
+    <string name="main_vehicle_check_this">Check this</string>
+    <string name="main_vehicle_optional">Optional</string>
+    <string name="main_vehicle_reserve_error">Must be less than tank</string>
+    <string name="main_vehicle_colour">Colour</string>
+    <string name="main_vehicle_restore">Restore vehicle</string>
+    <string name="main_vehicle_archive">Archive vehicle</string>
+    <string name="main_vehicle_archive_note">Archiving hides the vehicle but keeps its history. Restore it from Settings.</string>
+    <string name="main_vehicle_selected">Selected</string>
+    <string name="main_entry_by">by %1$s</string>
+    <string name="main_tag_tank_full">Tank full</string>
+    <string name="main_tag_light_on">Light on</string>
+</resources>

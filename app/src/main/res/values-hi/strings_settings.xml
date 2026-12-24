@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_section_device">यह फ़ोन</string>
+    <string name="settings_device_name">डिवाइस का नाम</string>
+    <string name="settings_device_name_hint">यहाँ भरे गए रिफ्यूल पर \"द्वारा …\" के रूप में दिखता है, जैसे \"कार का फ़ोन\"।</string>
+    <string name="settings_currency">मुद्रा का चिह्न</string>
+    <string name="settings_section_appearance">दिखावट</string>
+    <string name="settings_theme">थीम</string>
+    <string name="settings_phone_setting">फ़ोन की सेटिंग के अनुसार</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_section_archived">आर्काइव किए गए वाहन</string>
+    <string name="settings_none">कोई नहीं</string>
+    <string name="settings_restore">वापस लाएँ</string>
+    <string name="settings_section_about">ऐप के बारे में</string>
+    <string name="settings_about_text">Fuel Log %1$s। सारा डेटा इसी फ़ोन में रहता है। न अकाउंट, न इंटरनेट, न विज्ञापन।</string>
+
+    <string name="settings_section_backup">बैकअप</string>
+    <string name="settings_backup_hint">सब कुछ आपकी चुनी हुई फ़ाइल में सेव करता है। नए फ़ोन पर या ऐप दोबारा इंस्टॉल करने के बाद इसे रिस्टोर करें।</string>
+    <string name="settings_backup_now">अभी बैकअप लें</string>
+    <string name="settings_restore_or_import">फ़ाइल रिस्टोर या इंपोर्ट करें</string>
+    <string name="settings_auto_off">साप्ताहिक ऑटो बैकअप: बंद</string>
+    <string name="settings_auto_on">साप्ताहिक ऑटो बैकअप: चालू</string>
+    <string name="settings_auto_on_last">साप्ताहिक ऑटो बैकअप: चालू · पिछला %1$s</string>
+    <string name="settings_auto_choose_folder">साप्ताहिक बैकअप के लिए फ़ोल्डर चुनें</string>
+    <string name="settings_auto_turn_off">साप्ताहिक बैकअप बंद करें</string>
+    <string name="settings_section_share">दूसरे फ़ोन के साथ शेयर करें</string>
+    <string name="settings_share_hint">एक ही Wi-Fi या हॉटस्पॉट पर सीधे सिंक करें। कोड से एक बार जोड़ें; उसके बाद दोनों ऐप खुले होने पर अपने-आप सिंक होगा।</string>
+    <string name="settings_sync_with_phone">दूसरे फ़ोन से सिंक करें</string>
+    <string name="settings_share_file_hint">एक नेटवर्क पर नहीं हैं? लॉक की हुई फ़ाइल WhatsApp, ब्लूटूथ या किसी भी तरीके से भेजें। दूसरे फ़ोन पर \"फ़ाइल रिस्टोर या इंपोर्ट करें\" चुनें और वही कोड डालें।</string>
+    <string name="settings_send_sync_file">सिंक फ़ाइल भेजें</string>
+    <string name="settings_section_export">स्प्रेडशीट में एक्सपोर्ट करें</string>
+    <string name="settings_export_refuels">रिफ्यूल एक्सपोर्ट करें (CSV)</string>
+    <string name="settings_export_expenses">खर्चे एक्सपोर्ट करें (CSV)</string>
+
+    <string name="settings_working">हो रहा है…</string>
+    <string name="settings_restore_title">यह बैकअप रिस्टोर करें?</string>
+    <string name="settings_restore_has">इसमें %1$s हैं। यह %2$s से, %3$s को %4$s पर बना था।</string>
+    <string name="settings_restore_explain">मर्ज करने पर नया डेटा जुड़ जाता है और यहाँ का सब कुछ बना रहता है। बदलने पर इस फ़ोन का डेटा पहले मिटा दिया जाता है।</string>
+    <string name="settings_restore_safety">दोनों में से जो भी चुनें, आपके मौजूदा डेटा की एक कॉपी ऐप के अंदर रखी जाती है।</string>
+    <string name="settings_merge">मर्ज करें</string>
+    <string name="settings_replace">बदल दें</string>
+    <string name="settings_code_title_export">सिंक कोड चुनें</string>
+    <string name="settings_code_hint_export">फ़ाइल खोलने के लिए दूसरे फ़ोन को यही कोड चाहिए। कोड सामने बताएँ, फ़ाइल वाले मैसेज में न भेजें।</string>
+    <string name="settings_code_title_import">सिंक कोड डालें</string>
+    <string name="settings_code_hint_import">यह फ़ाइल भेजने वाले फ़ोन पर चुना गया कोड।</string>
+    <string name="settings_code_label">कोड (कम से कम %1$d अक्षर)</string>
+    <string name="settings_code_wrong">यह कोड इस फ़ाइल को नहीं खोलता।</string>
+
+    <string name="settings_err_title_file">यह फ़ाइल इस्तेमाल नहीं हो सकती</string>
+    <string name="settings_err_title_generic">कुछ गड़बड़ हो गई</string>
+    <string name="settings_err_not_backup">यह Fuel Log की बैकअप फ़ाइल नहीं है।</string>
+    <string name="settings_err_newer">यह फ़ाइल Fuel Log के नए वर्शन से बनी है। पहले ऐप अपडेट करें।</string>
+    <string name="settings_err_not_sync">यह Fuel Log की सिंक फ़ाइल नहीं है।</string>
+    <string name="settings_err_too_big">यह फ़ाइल Fuel Log की बैकअप या सिंक फ़ाइल होने के लिए बहुत बड़ी है।</string>
+    <string name="settings_err_open_write">फ़ाइल में लिखने के लिए नहीं खुल सकी</string>
+    <string name="settings_err_open">फ़ाइल नहीं खुल सकी</string>
+
+    <string name="settings_msg_backup_saved_title">बैकअप सेव हो गया</string>
+    <string name="settings_msg_backup_saved">%1$s सेव हुए। फ़ाइल को Google Drive या कंप्यूटर जैसी सुरक्षित जगह पर रखें।</string>
+    <string name="settings_msg_restored_title">रिस्टोर हो गया</string>
+    <string name="settings_msg_restored">अब इस फ़ोन में बैकअप से %1$s हैं।</string>
+    <string name="settings_msg_merged_title">मर्ज हो गया</string>
+    <string name="settings_msg_exported_title">एक्सपोर्ट हो गया</string>
+    <plurals name="settings_msg_exported_refuels">
+        <item quantity="one">%1$d रिफ्यूल स्प्रेडशीट फ़ाइल (CSV) में सेव हुआ।</item>
+        <item quantity="other">%1$d रिफ्यूल स्प्रेडशीट फ़ाइल (CSV) में सेव हुए।</item>
+    </plurals>
+    <plurals name="settings_msg_exported_expenses">
+        <item quantity="one">%1$d खर्चा स्प्रेडशीट फ़ाइल (CSV) में सेव हुआ।</item>
+        <item quantity="other">%1$d खर्चे स्प्रेडशीट फ़ाइल (CSV) में सेव हुए।</item>
+    </plurals>
+    <string name="settings_msg_sync_imported_title">सिंक फ़ाइल इंपोर्ट हो गई</string>
+    <string name="settings_msg_sync_imported">%1$s से: %2$s</string>
+    <string name="settings_msg_auto_on_title">साप्ताहिक बैकअप चालू</string>
+    <string name="settings_msg_auto_on">अभी उस फ़ोल्डर में एक बैकअप सेव हुआ है, और हर हफ़्ते नया सेव होगा। सबसे नए %1$d बैकअप रखे जाते हैं।</string>
+    <string name="settings_msg_auto_fail_title">यहाँ नहीं लिख सकते</string>
+    <string name="settings_msg_auto_fail">कोई दूसरा फ़ोल्डर चुनें।</string>
+
+    <string name="settings_summary">%1$s, %2$s और %3$s</string>
+    <plurals name="settings_count_vehicles">
+        <item quantity="one">%1$d वाहन</item>
+        <item quantity="other">%1$d वाहन</item>
+    </plurals>
+    <plurals name="settings_count_refuels">
+        <item quantity="one">%1$d रिफ्यूल</item>
+        <item quantity="other">%1$d रिफ्यूल</item>
+    </plurals>
+    <plurals name="settings_count_expenses">
+        <item quantity="one">%1$d खर्च</item>
+        <item quantity="other">%1$d खर्च</item>
+    </plurals>
+</resources>

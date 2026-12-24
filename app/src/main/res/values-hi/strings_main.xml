@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_compare">तुलना करें</string>
+    <string name="main_settings">सेटिंग्स</string>
+    <string name="main_empty_title">अभी कोई गाड़ी नहीं है</string>
+    <string name="main_empty_body">अपनी कार या स्कूटर जोड़ें, फिर हर बार पेट्रोल भरवाने पर ओडोमीटर रीडिंग और चुकाई गई रकम दर्ज करें।</string>
+    <string name="main_add_vehicle">गाड़ी जोड़ें</string>
+    <string name="main_tip_title">तय रकम का पेट्रोल भरवाने के लिए सुझाव</string>
+    <string name="main_tip_body">अगर आप टैंक फुल कराने के बजाय ₹200 या ₹500 का पेट्रोल डलवाते हैं, तो जब भी फ्यूल लाइट जल रही हो, \"फ्यूल लाइट जल रही थी\" पर टिक करें। इससे टैंक फुल किए बिना भी सटीक माइलेज पता चलता है।</string>
+    <string name="main_add_refuel">रिफ्यूल जोड़ें</string>
+    <string name="main_add_expense">खर्च जोड़ें</string>
+    <string name="main_reminders">रिमाइंडर</string>
+    <string name="main_reminders_count">रिमाइंडर (%1$d)</string>
+    <string name="main_recent_refuels">हाल के रिफ्यूल</string>
+    <string name="main_see_all">सभी देखें</string>
+    <string name="main_no_refuels">अभी कोई रिफ्यूल दर्ज नहीं है। अगली बार पंप पर \"रिफ्यूल जोड़ें\" दबाएँ।</string>
+    <string name="main_summary_line">%1$s · %2$s · पिछली रीडिंग %3$s</string>
+    <string name="main_edit_vehicle">गाड़ी बदलें</string>
+    <string name="main_avg_mileage">औसत माइलेज</string>
+    <plurals name="main_shows_after">
+        <item quantity="one">%d रिफ्यूल के बाद दिखेगा।</item>
+        <item quantity="other">%d रिफ्यूल के बाद दिखेगा।</item>
+    </plurals>
+    <string name="main_cost_per_km">प्रति km ईंधन खर्च</string>
+    <string name="main_fuel_this_month">इस महीने का ईंधन खर्च</string>
+    <string name="main_light_expected">फ्यूल लाइट लगभग यहाँ जलेगी</string>
+    <string name="main_plan_refuel">लगभग यहाँ पेट्रोल भरवाएँ</string>
+    <string name="main_stats_charts">आँकड़े और चार्ट</string>
+    <string name="main_and_more">और %1$d</string>
+    <string name="main_due_document">दस्तावेज़</string>
+    <plurals name="main_doc_expired_days_ago">
+        <item quantity="one">%d दिन पहले खत्म हो गया</item>
+        <item quantity="other">%d दिन पहले खत्म हो गया</item>
+    </plurals>
+    <string name="main_doc_expires_today">आज खत्म हो रहा है</string>
+    <plurals name="main_doc_expires_in_days">
+        <item quantity="one">%d दिन में खत्म होगा</item>
+        <item quantity="other">%d दिन में खत्म होगा</item>
+    </plurals>
+    <string name="main_vehicle_add_title">गाड़ी जोड़ें</string>
+    <string name="main_vehicle_name">नाम</string>
+    <string name="main_vehicle_name_hint">जैसे Swift, Activa</string>
+    <string name="main_vehicle_name_error">कोई नाम दें</string>
+    <string name="main_vehicle_type">प्रकार</string>
+    <string name="main_vehicle_fuel">ईंधन</string>
+    <string name="main_vehicle_odo">आज की ओडोमीटर रीडिंग</string>
+    <string name="main_vehicle_odo_error">मीटर में दिख रही रीडिंग डालें</string>
+    <string name="main_vehicle_odo_hint">इस रीडिंग से कम पर रिफ्यूल दर्ज नहीं हो सकता</string>
+    <string name="main_vehicle_tank">टैंक की क्षमता</string>
+    <string name="main_vehicle_reserve">रिज़र्व</string>
+    <string name="main_vehicle_check_this">इसे जाँचें</string>
+    <string name="main_vehicle_optional">वैकल्पिक</string>
+    <string name="main_vehicle_reserve_error">टैंक से कम होना चाहिए</string>
+    <string name="main_vehicle_colour">रंग</string>
+    <string name="main_vehicle_restore">गाड़ी वापस लाएँ</string>
+    <string name="main_vehicle_archive">गाड़ी आर्काइव करें</string>
+    <string name="main_vehicle_archive_note">आर्काइव करने पर गाड़ी छिप जाती है, लेकिन उसका इतिहास बना रहता है। उसे सेटिंग्स से वापस लाया जा सकता है।</string>
+    <string name="main_vehicle_selected">चुना गया</string>
+    <string name="main_entry_by">%1$s द्वारा</string>
+    <string name="main_tag_tank_full">टैंक फुल</string>
+    <string name="main_tag_light_on">लाइट जल रही थी</string>
+</resources>

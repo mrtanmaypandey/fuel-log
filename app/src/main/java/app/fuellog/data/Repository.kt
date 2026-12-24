@@ -1,0 +1,276 @@
+package app.fuellog.data
+
+import android.content.Context
+import android.os.Build
+import androidx.room.withTransaction
+import app.fuellog.domain.Merge
+import app.fuellog.domain.MergeCount
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/** Small per-device settings. Not synced: each device has its own id and name. */
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("fuellog", Context.MODE_PRIVATE)
+
+    val deviceId: String =
+        sp.getString(KEY_DEVICE_ID, null) ?: UUID.randomUUID().toString().also {
+            sp.edit().putString(KEY_DEVICE_ID, it).apply()
+        }
+
+    private val _deviceName = MutableStateFlow(sp.getString(KEY_DEVICE_NAME, null) ?: defaultDeviceName())
+    val deviceName: StateFlow<String> = _deviceName
+    fun setDeviceName(name: String) {
+        val clean = name.trim().ifEmpty { defaultDeviceName() }
+        _deviceName.value = clean
+        sp.edit().putString(KEY_DEVICE_NAME, clean).apply()
+    }
+
+    private val _currency = MutableStateFlow(sp.getString(KEY_CURRENCY, null) ?: localCurrency())
+    val currency: StateFlow<String> = _currency
+    fun setCurrency(symbol: String) {
+        val clean = symbol.trim().ifEmpty { localCurrency() }
+        _currency.value = clean
+        sp.edit().putString(KEY_CURRENCY, clean).apply()
+    }
+
+    /** "system", "light" or "dark". */
+    private val _theme = MutableStateFlow(sp.getString(KEY_THEME, null) ?: "system")
+    val theme: StateFlow<String> = _theme
+    fun setTheme(v: String) { _theme.value = v; sp.edit().putString(KEY_THEME, v).apply() }
+
+    /** App language: "" follows the phone, otherwise a language tag such as "en" or "hi". */
+    var language: String
+        get() = sp.getString(KEY_LANGUAGE, null) ?: ""
+        set(v) = sp.edit().putString(KEY_LANGUAGE, v).commit().let { }
+
+    /** Folder (a document tree URI) for automatic weekly backups, or null when off. */
+    var autoBackupFolder: String?
+        get() = sp.getString(KEY_AUTO_FOLDER, null)
+        set(v) = sp.edit().putString(KEY_AUTO_FOLDER, v).apply()
+
+    var lastAutoBackup: Long
+        get() = sp.getLong(KEY_AUTO_LAST, 0L)
+        set(v) = sp.edit().putLong(KEY_AUTO_LAST, v).apply()
+
+    var selectedVehicleId: String?
+        get() = sp.getString(KEY_SELECTED, null)
+        set(v) = sp.edit().putString(KEY_SELECTED, v).apply()
+
+    private fun defaultDeviceName(): String =
+        Build.MODEL?.takeIf { it.isNotBlank() } ?: "This device"
+
+    private companion object {
+        const val KEY_DEVICE_ID = "deviceId"
+        const val KEY_DEVICE_NAME = "deviceName"
+        const val KEY_CURRENCY = "currency"
+
+        /** The currency of the country set on this device, until another is chosen in Settings. */
+        fun localCurrency(): String = runCatching {
+            java.util.Currency.getInstance(java.util.Locale.getDefault()).symbol
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "₹"
+        const val KEY_SELECTED = "selectedVehicle"
+        const val KEY_AUTO_FOLDER = "autoBackupFolder"
+        const val KEY_AUTO_LAST = "autoBackupLast"
+        const val KEY_THEME = "theme"
+        const val KEY_LANGUAGE = "language"
+    }
+}
+
+class Repository(private val db: AppDatabase, val prefs: Prefs) {
+    /** Called after anything that can change a reminder's status (new odometer reading, edited reminder). */
+    var onDataChanged: () -> Unit = {}
+
+    fun vehicles(): Flow<List<Vehicle>> = db.vehicles().observeAll()
+    suspend fun vehicle(id: String): Vehicle? = db.vehicles().get(id)
+
+    suspend fun saveVehicle(v: Vehicle): Vehicle {
+        val now = System.currentTimeMillis()
+        val stamped = v.copy(
+            id = v.id.ifEmpty { UUID.randomUUID().toString() },
+            createdAt = if (v.createdAt == 0L) now else v.createdAt,
+            updatedAt = now,
+            deviceId = prefs.deviceId,
+        )
+        db.vehicles().upsert(stamped)
+        return stamped
+    }
+
+    suspend fun setArchived(v: Vehicle, archived: Boolean) {
+        saveVehicle(v.copy(archived = archived))
+    }
+
+    fun entries(vehicleId: String): Flow<List<FuelEntry>> = db.fuel().observeForVehicle(vehicleId)
+    fun allEntries(): Flow<List<FuelEntry>> = db.fuel().observeAll()
+    suspend fun entriesOldestFirst(vehicleId: String): List<FuelEntry> = db.fuel().listForVehicle(vehicleId)
+    suspend fun entry(id: String): FuelEntry? = db.fuel().get(id)
+    suspend fun lastPrice(fuelType: FuelType): Double? = db.fuel().lastPrice(fuelType.name)
+    suspend fun commonAmounts(vehicleId: String): List<Double> = db.fuel().commonAmounts(vehicleId)
+
+    suspend fun saveEntry(e: FuelEntry) {
+        val now = System.currentTimeMillis()
+        val isNew = e.id.isEmpty()
+        db.fuel().upsert(
+            e.copy(
+                id = if (isNew) UUID.randomUUID().toString() else e.id,
+                createdAt = if (isNew) now else e.createdAt,
+                updatedAt = now,
+                enteredByDeviceId = if (isNew) prefs.deviceId else e.enteredByDeviceId,
+                enteredByName = if (isNew) prefs.deviceName.value else e.enteredByName,
+            )
+        )
+        onDataChanged()
+    }
+
+    /** Soft delete so the deletion can be undone now and synced to other devices later. */
+    suspend fun setEntryDeleted(e: FuelEntry, deleted: Boolean) {
+        db.fuel().upsert(
+            e.copy(
+                deletedAt = if (deleted) System.currentTimeMillis() else null,
+                updatedAt = System.currentTimeMillis(),
+            )
+        )
+    }
+
+    // ---- Expenses ----
+    fun expenses(vehicleId: String): Flow<List<Expense>> = db.expenses().observeForVehicle(vehicleId)
+    fun allExpenses(): Flow<List<Expense>> = db.expenses().observeAll()
+    suspend fun expense(id: String): Expense? = db.expenses().get(id)
+
+    suspend fun saveExpense(e: Expense) {
+        val now = System.currentTimeMillis()
+        val isNew = e.id.isEmpty()
+        db.expenses().upsert(
+            e.copy(
+                id = if (isNew) UUID.randomUUID().toString() else e.id,
+                createdAt = if (isNew) now else e.createdAt,
+                updatedAt = now,
+                enteredByDeviceId = if (isNew) prefs.deviceId else e.enteredByDeviceId,
+                enteredByName = if (isNew) prefs.deviceName.value else e.enteredByName,
+            )
+        )
+        onDataChanged()
+    }
+
+    suspend fun setExpenseDeleted(e: Expense, deleted: Boolean) {
+        val now = System.currentTimeMillis()
+        db.expenses().upsert(e.copy(deletedAt = if (deleted) now else null, updatedAt = now))
+    }
+
+    // ---- Reminders and documents ----
+    fun reminders(): Flow<List<Reminder>> = db.reminders().observeAll()
+    fun documents(): Flow<List<VehicleDocument>> = db.documents().observeAll()
+    suspend fun reminder(id: String): Reminder? = db.reminders().get(id)
+    suspend fun document(id: String): VehicleDocument? = db.documents().get(id)
+    suspend fun allRemindersNow(): List<Reminder> = db.reminders().listAll()
+    suspend fun allDocumentsNow(): List<VehicleDocument> = db.documents().listAll()
+    suspend fun allVehiclesNow(): List<Vehicle> = db.vehicles().listAll()
+
+    suspend fun saveReminder(r: Reminder) {
+        val now = System.currentTimeMillis()
+        val isNew = r.id.isEmpty()
+        db.reminders().upsert(
+            r.copy(
+                id = if (isNew) UUID.randomUUID().toString() else r.id,
+                createdAt = if (isNew) now else r.createdAt,
+                updatedAt = now, deviceId = prefs.deviceId,
+            )
+        )
+        onDataChanged()
+    }
+
+    suspend fun deleteReminder(r: Reminder) {
+        val now = System.currentTimeMillis()
+        db.reminders().upsert(r.copy(deletedAt = now, updatedAt = now, deviceId = prefs.deviceId))
+    }
+
+    suspend fun saveDocument(d: VehicleDocument) {
+        val now = System.currentTimeMillis()
+        val isNew = d.id.isEmpty()
+        db.documents().upsert(
+            d.copy(
+                id = if (isNew) UUID.randomUUID().toString() else d.id,
+                createdAt = if (isNew) now else d.createdAt,
+                updatedAt = now, deviceId = prefs.deviceId,
+            )
+        )
+        onDataChanged()
+    }
+
+    suspend fun deleteDocument(d: VehicleDocument) {
+        val now = System.currentTimeMillis()
+        db.documents().upsert(d.copy(deletedAt = now, updatedAt = now, deviceId = prefs.deviceId))
+    }
+
+    /** Latest known odometer reading for a vehicle: from refuels, expenses with a reading, or the start. */
+    suspend fun currentOdometer(v: Vehicle): Double {
+        val fuel = db.fuel().maxOdometer(v.id) ?: 0.0
+        val expense = db.expenses().maxOdometer(v.id) ?: 0.0
+        return maxOf(v.startOdometer, fuel, expense)
+    }
+
+    // ---- Backup, restore, sync files ----
+
+    /** Every row, deleted ones included, so deletions survive a merge on another device. */
+    suspend fun snapshot(): BackupData = BackupData(
+        exportedAt = System.currentTimeMillis(),
+        deviceName = prefs.deviceName.value,
+        vehicles = db.vehicles().everything(),
+        fuelEntries = db.fuel().everything(),
+        expenses = db.expenses().everything(),
+        reminders = db.reminders().everything(),
+        documents = db.documents().everything(),
+    )
+
+    /** Newest version of each record wins. Returns what changed. */
+    suspend fun merge(data: BackupData): MergeReport {
+        val report = db.withTransaction {
+            val v = Merge.plan(db.vehicles().everything(), data.vehicles, { it.id }, { it.updatedAt }, { it.deletedAt })
+            val f = Merge.plan(db.fuel().everything(), data.fuelEntries, { it.id }, { it.updatedAt }, { it.deletedAt })
+            val e = Merge.plan(db.expenses().everything(), data.expenses, { it.id }, { it.updatedAt }, { it.deletedAt })
+            val r = Merge.plan(db.reminders().everything(), data.reminders, { it.id }, { it.updatedAt }, { it.deletedAt })
+            val d = Merge.plan(db.documents().everything(), data.documents, { it.id }, { it.updatedAt }, { it.deletedAt })
+            db.vehicles().upsertAll(v.toWrite)
+            db.fuel().upsertAll(f.toWrite)
+            db.expenses().upsertAll(e.toWrite)
+            db.reminders().upsertAll(r.toWrite)
+            db.documents().upsertAll(d.toWrite)
+            MergeReport(v.count, f.count, e.count, r.count + d.count)
+        }
+        onDataChanged()
+        return report
+    }
+
+    /** Throws away everything on this device and loads [data] instead. */
+    suspend fun replaceAll(data: BackupData) {
+        db.withTransaction {
+            db.vehicles().deleteAll(); db.fuel().deleteAll(); db.expenses().deleteAll()
+            db.reminders().deleteAll(); db.documents().deleteAll()
+            db.vehicles().upsertAll(data.vehicles)
+            db.fuel().upsertAll(data.fuelEntries)
+            db.expenses().upsertAll(data.expenses)
+            db.reminders().upsertAll(data.reminders)
+            db.documents().upsertAll(data.documents)
+        }
+        prefs.selectedVehicleId = null
+        onDataChanged()
+    }
+}
+
+data class MergeReport(val vehicles: MergeCount, val refuels: MergeCount, val expenses: MergeCount, val reminders: MergeCount) {
+    val changed get() = vehicles.changed + refuels.changed + expenses.changed + reminders.changed
+    fun describe(res: android.content.res.Resources): String {
+        if (changed == 0) return res.getString(app.fuellog.R.string.sync_report_none)
+        fun part(c: MergeCount, new: Int, updated: Int, removed: Int) = buildList {
+            if (c.added > 0) add(res.getQuantityString(new, c.added, c.added))
+            if (c.updated > 0) add(res.getQuantityString(updated, c.updated, c.updated))
+            if (c.removed > 0) add(res.getQuantityString(removed, c.removed, c.removed))
+        }
+        val parts = part(vehicles, app.fuellog.R.plurals.sync_vehicles_new, app.fuellog.R.plurals.sync_vehicles_updated, app.fuellog.R.plurals.sync_vehicles_removed) +
+            part(refuels, app.fuellog.R.plurals.sync_refuels_new, app.fuellog.R.plurals.sync_refuels_updated, app.fuellog.R.plurals.sync_refuels_removed) +
+            part(expenses, app.fuellog.R.plurals.sync_expenses_new, app.fuellog.R.plurals.sync_expenses_updated, app.fuellog.R.plurals.sync_expenses_removed) +
+            part(reminders, app.fuellog.R.plurals.sync_reminders_new, app.fuellog.R.plurals.sync_reminders_updated, app.fuellog.R.plurals.sync_reminders_removed)
+        return res.getString(app.fuellog.R.string.sync_report_sentence, parts.joinToString(res.getString(app.fuellog.R.string.sync_report_separator)))
+    }
+}

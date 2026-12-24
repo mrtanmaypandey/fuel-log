@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vehicle_type_car">कार</string>
+    <string name="vehicle_type_scooter">स्कूटर</string>
+    <string name="vehicle_type_bike">बाइक</string>
+    <string name="vehicle_type_other">अन्य</string>
+    <string name="fuel_petrol">पेट्रोल</string>
+    <string name="fuel_diesel">डीज़ल</string>
+    <string name="fuel_cng">CNG</string>
+    <string name="expense_service">सर्विस</string>
+    <string name="expense_repair">मरम्मत</string>
+    <string name="expense_parts">पुर्ज़े</string>
+    <string name="expense_tyres">टायर</string>
+    <string name="expense_wash">धुलाई</string>
+    <string name="expense_insurance">बीमा</string>
+    <string name="expense_puc">PUC</string>
+    <string name="expense_parking_toll">पार्किंग / टोल</string>
+    <string name="expense_other">अन्य</string>
+    <string name="doc_insurance">बीमा</string>
+    <string name="doc_puc">PUC प्रमाणपत्र</string>
+    <string name="doc_registration">रजिस्ट्रेशन (RC)</string>
+    <string name="doc_fitness">फ़िटनेस प्रमाणपत्र</string>
+    <string name="doc_licence">ड्राइविंग लाइसेंस</string>
+    <string name="doc_other">अन्य</string>
+    <string name="action_back">वापस</string>
+    <string name="action_save">सेव करें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="action_ok">ठीक है</string>
+    <string name="action_undo">पहले जैसा करें</string>
+    <string name="action_edit">बदलें</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_table">तालिका</string>
+    <string name="action_chart">चार्ट</string>
+</resources>

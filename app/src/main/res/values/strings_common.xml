@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Labels shared by many screens: vehicle and fuel types, expense categories, document types, common actions. -->
+<resources>
+    <string name="vehicle_type_car">Car</string>
+    <string name="vehicle_type_scooter">Scooter</string>
+    <string name="vehicle_type_bike">Bike</string>
+    <string name="vehicle_type_other">Other</string>
+    <string name="fuel_petrol">Petrol</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="fuel_cng">CNG</string>
+    <string name="expense_service">Service</string>
+    <string name="expense_repair">Repair</string>
+    <string name="expense_parts">Parts</string>
+    <string name="expense_tyres">Tyres</string>
+    <string name="expense_wash">Wash</string>
+    <string name="expense_insurance">Insurance</string>
+    <string name="expense_puc">PUC</string>
+    <string name="expense_parking_toll">Parking / toll</string>
+    <string name="expense_other">Other</string>
+    <string name="doc_insurance">Insurance</string>
+    <string name="doc_puc">PUC certificate</string>
+    <string name="doc_registration">Registration (RC)</string>
+    <string name="doc_fitness">Fitness certificate</string>
+    <string name="doc_licence">Driving licence</string>
+    <string name="doc_other">Other</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_ok">OK</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_table">Table</string>
+    <string name="action_chart">Chart</string>
+</resources>

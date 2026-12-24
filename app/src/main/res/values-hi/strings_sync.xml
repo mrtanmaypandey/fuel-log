@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_title">दूसरे फ़ोन से सिंक करें</string>
+    <string name="sync_look_again">फ़ोन दोबारा खोजें</string>
+    <string name="sync_intro">यह फ़ोन \"%1$s\" है। दोनों फ़ोन में Fuel Log खुला रखें, एक ही Wi-Fi पर, या एक फ़ोन को दूसरे के हॉटस्पॉट से जोड़कर। इंटरनेट का इस्तेमाल नहीं होता।</string>
+    <string name="sync_blocked">यह फ़ोन Fuel Log को नेटवर्क इस्तेमाल करने नहीं दे रहा, इसलिए सिंक नहीं हो सकता। फ़ोन की सेटिंग में ऐप की नेटवर्क या डेटा अनुमतियाँ देखें (Xiaomi में: Settings > Apps > Fuel Log > Restrict data usage, और Wi-Fi की अनुमति दें)।</string>
+    <string name="sync_no_network">Wi-Fi या हॉटस्पॉट से जुड़े नहीं हैं। अपना हॉटस्पॉट चालू करें, या दूसरे फ़ोन के हॉटस्पॉट से जुड़ें।</string>
+    <string name="sync_paired_phones">जुड़े हुए फ़ोन</string>
+    <string name="sync_none_yet">अभी कोई नहीं। नीचे से जोड़ें।</string>
+    <string name="sync_pair_new">नया फ़ोन जोड़ें</string>
+    <string name="sync_pair_new_help">एक फ़ोन पर कोड दिखाएँ। दूसरे फ़ोन पर नीचे उस फ़ोन पर टैप करें और कोड डालें। यह सिर्फ़ एक बार करना होता है।</string>
+    <string name="sync_show_code">पेयरिंग कोड दिखाएँ</string>
+    <string name="sync_nearby">जोड़ने के लिए आस-पास के फ़ोन</string>
+    <string name="sync_looking">खोज रहे हैं… दूसरे फ़ोन पर भी सिंक खोलें।</string>
+    <string name="sync_pair_with">%1$s से जोड़ें</string>
+    <string name="sync_forget_title">%1$s को भूल जाएँ?</string>
+    <string name="sync_forget_body">दोबारा जोड़ने तक यह फ़ोन इससे सिंक नहीं होगा। कोई रिफ्यूल या दूसरा डेटा नहीं मिटेगा।</string>
+    <string name="sync_forget">भूल जाएँ</string>
+    <string name="sync_status_working">%1$s से सिंक हो रहा है…</string>
+    <string name="sync_status_done">%1$s से %2$s बजे सिंक हुआ। %3$s</string>
+    <string name="sync_last_synced">आख़िरी सिंक: %1$s</string>
+    <string name="sync_not_synced_yet">अभी तक सिंक नहीं हुआ</string>
+    <string name="sync_state_nearby">%1$s · आस-पास है</string>
+    <string name="sync_state_not_nearby">%1$s · आस-पास नहीं मिला</string>
+    <string name="sync_now">अभी सिंक करें</string>
+    <string name="sync_pairing_code">पेयरिंग कोड</string>
+    <string name="sync_pairing_code_spoken">पेयरिंग कोड %1$s</string>
+    <string name="sync_code_help">इसे दूसरे फ़ोन पर डालें। यह स्क्रीन खुली रखें।</string>
+    <string name="sync_stop_pairing">पेयरिंग रोकें</string>
+    <string name="sync_enter_title">%1$s से जोड़ें</string>
+    <string name="sync_enter_body">%1$s पर सिंक खोलें और \"पेयरिंग कोड दिखाएँ\" पर टैप करें। वही कोड यहाँ डालें।</string>
+    <string name="sync_code_label">6 अंकों का कोड</string>
+    <string name="sync_pair_and_sync">जोड़ें और सिंक करें</string>
+    <string name="sync_done_paired">फ़ोन जुड़ गया। %1$s</string>
+    <string name="sync_toast_synced">%1$s से सिंक हो गया। %2$s</string>
+    <string name="sync_err_wrong_code">कोड मेल नहीं खाया। %1$s पर कोड देखकर फिर कोशिश करें।</string>
+    <string name="sync_err_not_accepting">%1$s पर पेयरिंग कोड नहीं दिख रहा। पहले उस पर \"पेयरिंग कोड दिखाएँ\" पर टैप करें।</string>
+    <string name="sync_err_not_paired">%1$s अब इस फ़ोन को नहीं पहचानता। कोड डालकर दोबारा जोड़ें।</string>
+    <string name="sync_err_busy">%1$s अभी सिंक में व्यस्त है। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="sync_err_version">दोनों फ़ोन में Fuel Log का वर्ज़न अलग है। दोनों को अपडेट करें।</string>
+    <string name="sync_err_unreachable">%1$s से संपर्क नहीं हो पाया। दोनों फ़ोन में Fuel Log खुला रखें, एक ही Wi-Fi या हॉटस्पॉट पर।</string>
+    <string name="sync_err_other_wrong_code">किसी दूसरे फ़ोन ने गलत कोड डाला।</string>
+    <string name="sync_report_none">सब कुछ अप-टू-डेट है। कुछ नया नहीं।</string>
+    <string name="sync_report_sentence">%1$s।</string>
+    <string name="sync_report_separator">, </string>
+    <plurals name="sync_vehicles_new"><item quantity="one">%d नया वाहन</item><item quantity="other">%d नए वाहन</item></plurals>
+    <plurals name="sync_vehicles_updated"><item quantity="one">%d वाहन अपडेट हुआ</item><item quantity="other">%d वाहन अपडेट हुए</item></plurals>
+    <plurals name="sync_vehicles_removed"><item quantity="one">%d वाहन हटाया गया</item><item quantity="other">%d वाहन हटाए गए</item></plurals>
+    <plurals name="sync_refuels_new"><item quantity="one">%d नया रिफ्यूल</item><item quantity="other">%d नए रिफ्यूल</item></plurals>
+    <plurals name="sync_refuels_updated"><item quantity="one">%d रिफ्यूल अपडेट हुआ</item><item quantity="other">%d रिफ्यूल अपडेट हुए</item></plurals>
+    <plurals name="sync_refuels_removed"><item quantity="one">%d रिफ्यूल हटाया गया</item><item quantity="other">%d रिफ्यूल हटाए गए</item></plurals>
+    <plurals name="sync_expenses_new"><item quantity="one">%d नया खर्च</item><item quantity="other">%d नए खर्च</item></plurals>
+    <plurals name="sync_expenses_updated"><item quantity="one">%d खर्च अपडेट हुआ</item><item quantity="other">%d खर्च अपडेट हुए</item></plurals>
+    <plurals name="sync_expenses_removed"><item quantity="one">%d खर्च हटाया गया</item><item quantity="other">%d खर्च हटाए गए</item></plurals>
+    <plurals name="sync_reminders_new"><item quantity="one">%d नया रिमाइंडर या दस्तावेज़</item><item quantity="other">%d नए रिमाइंडर और दस्तावेज़</item></plurals>
+    <plurals name="sync_reminders_updated"><item quantity="one">%d रिमाइंडर या दस्तावेज़ अपडेट हुआ</item><item quantity="other">%d रिमाइंडर और दस्तावेज़ अपडेट हुए</item></plurals>
+    <plurals name="sync_reminders_removed"><item quantity="one">%d रिमाइंडर या दस्तावेज़ हटाया गया</item><item quantity="other">%d रिमाइंडर और दस्तावेज़ हटाए गए</item></plurals>
+</resources>

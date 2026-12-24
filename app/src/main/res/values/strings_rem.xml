@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reminders: service reminders, documents, notifications. -->
+<resources>
+    <string name="rem_screen_title">Reminders</string>
+    <string name="rem_screen_title_vehicle">Reminders · %1$s</string>
+    <string name="rem_section_service">Service</string>
+    <string name="rem_current_reading">Current reading %1$s</string>
+    <string name="rem_empty_service">Add oil changes, services and other items that are due every so many km or months.</string>
+    <string name="rem_add_service">Add service reminder</string>
+    <string name="rem_section_documents">Documents</string>
+    <string name="rem_documents_subtitle">You\'ll get a notification 30, 7 and 1 day before expiry</string>
+    <string name="rem_empty_documents">Add insurance, PUC and other papers with an expiry date.</string>
+    <string name="rem_add_document">Add document</string>
+    <string name="rem_marked_done">%1$s marked done</string>
+    <string name="rem_log_cost">Log cost</string>
+    <string name="rem_mark_done">Mark done</string>
+    <string name="rem_mark_done_title">Mark \"%1$s\" done</string>
+    <string name="rem_mark_done_body">The next one will be counted from here.</string>
+    <string name="rem_odometer_when_done">Odometer when done</string>
+    <string name="rem_done">Done</string>
+
+    <string name="rem_status_ok">OK</string>
+    <string name="rem_status_valid">Valid</string>
+    <string name="rem_status_due_soon">Due soon</string>
+    <string name="rem_status_overdue">Overdue</string>
+
+    <string name="rem_no_interval">No interval set</string>
+    <string name="rem_in_km">in %1$s</string>
+    <string name="rem_km_ago">%1$s ago</string>
+    <plurals name="rem_in_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <plurals name="rem_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="rem_tomorrow">tomorrow</string>
+    <string name="rem_today">today</string>
+    <string name="rem_due_one">Due %1$s</string>
+    <string name="rem_due_two">Due %1$s or %2$s</string>
+    <string name="rem_was_due_one">Was due %1$s</string>
+    <string name="rem_was_due_two">Was due %1$s or %2$s</string>
+
+    <string name="rem_card_at">At %1$s</string>
+    <string name="rem_card_by">by %1$s</string>
+    <string name="rem_card_last_done">last done %1$s, %2$s</string>
+
+    <plurals name="rem_doc_expired">
+        <item quantity="one">Expired %2$s (%1$d day ago)</item>
+        <item quantity="other">Expired %2$s (%1$d days ago)</item>
+    </plurals>
+    <string name="rem_doc_expires_today">Expires today</string>
+    <plurals name="rem_doc_expires_in">
+        <item quantity="one">Expires %2$s (in %1$d day)</item>
+        <item quantity="other">Expires %2$s (in %1$d days)</item>
+    </plurals>
+    <string name="rem_document_default_name">Document</string>
+
+    <string name="rem_edit_add_title">Add service reminder</string>
+    <string name="rem_edit_title">Edit reminder</string>
+    <string name="rem_delete_reminder_cd">Delete reminder</string>
+    <string name="rem_suggestions">Suggestions for a %1$s</string>
+    <string name="rem_suggestions_note">Suggested intervals are typical; check your owner\'s manual.</string>
+    <string name="rem_field_what">What</string>
+    <string name="rem_field_what_hint">e.g. Engine oil</string>
+    <string name="rem_repeat_every">Repeat every</string>
+    <string name="rem_field_distance">Distance</string>
+    <string name="rem_field_time">Time</string>
+    <string name="rem_unit_months">months</string>
+    <string name="rem_interval_error">Fill in distance, time or both.</string>
+    <string name="rem_interval_hint">Whichever comes first. Leave one empty to use only the other.</string>
+    <string name="rem_last_done">Last done</string>
+    <string name="rem_last_odometer">Odometer when last done</string>
+    <string name="rem_date_on">On</string>
+    <string name="rem_delete_reminder_q">Delete this reminder?</string>
+
+    <string name="rem_doc_add_title">Add document</string>
+    <string name="rem_doc_edit_title">Edit document</string>
+    <string name="rem_delete_document_cd">Delete document</string>
+    <string name="rem_field_type">Type</string>
+    <string name="rem_field_name">Name</string>
+    <string name="rem_date_expires">Expires</string>
+    <string name="rem_field_note">Note (optional)</string>
+    <string name="rem_field_note_hint">e.g. policy number, insurer</string>
+    <string name="rem_delete_document_q">Delete this document?</string>
+
+    <string name="rem_tpl_engine_oil">Engine oil</string>
+    <string name="rem_tpl_engine_oil_filter">Engine oil and filter</string>
+    <string name="rem_tpl_general_service">General service</string>
+    <string name="rem_tpl_air_filter">Air filter</string>
+    <string name="rem_tpl_spark_plug">Spark plug</string>
+    <string name="rem_tpl_brake_check">Brake check</string>
+    <string name="rem_tpl_tyre_rotation">Tyre rotation</string>
+    <string name="rem_tpl_coolant">Coolant</string>
+    <string name="rem_tpl_brake_fluid">Brake fluid</string>
+
+    <string name="rem_notif_channel_name">Service and document reminders</string>
+    <string name="rem_notif_status_detail">%1$s · %2$s</string>
+    <string name="rem_notif_title">%1$s: %2$s</string>
+    <plurals name="rem_notif_doc_expired">
+        <item quantity="one">Expired %1$d day ago (%2$s)</item>
+        <item quantity="other">Expired %1$d days ago (%2$s)</item>
+    </plurals>
+    <string name="rem_notif_doc_today">Expires today</string>
+    <string name="rem_notif_doc_tomorrow">Expires tomorrow</string>
+    <plurals name="rem_notif_doc_in">
+        <item quantity="one">Expires in %1$d day (%2$s)</item>
+        <item quantity="other">Expires in %1$d days (%2$s)</item>
+    </plurals>
+</resources>

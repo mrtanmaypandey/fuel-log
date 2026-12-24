@@ -1,0 +1,35 @@
+# Fuel Log
+
+A free Android app that works out your real mileage, even if you never fill the tank. No ads, no accounts, no tracking, and it works offline.
+
+Pay a fixed amount at the pump, type the odometer reading, the amount and the price, and Fuel Log does the rest.
+
+- Exact mileage without filling up: tick "Fuel light was on" when it is, and Fuel Log measures the fuel used between two such refuels
+- Litres worked out from the amount and the price per litre
+- Charts for mileage, monthly spending, distance and fuel prices
+- Several vehicles, compared side by side
+- Service reminders by distance or time, and alerts before insurance and other documents expire
+- Other costs too: service, tyres, parking and tolls, for your true cost per km
+- Sync with a second device directly over Wi-Fi or a hotspot, without internet
+- Backup to a file, automatic weekly backup, and CSV export
+- Phones and car displays, wide and upright
+- English and Hindi, light and dark
+
+Fuel Log works by itself. If your car has an Android display, **[Car Home](https://github.com/mrtanmaypandey/car-home)** is a separate home screen app that can show your fuel left, mileage and due dates.
+
+## Install
+
+You need Android 7.0 or newer. Distances are in km and fuel in litres.
+
+1. Download the `.apk` file from [Releases](https://github.com/mrtanmaypandey/fuel-log/releases/latest).
+2. Open it and allow installing from that source when asked.
+
+Problems or ideas? Open an [issue](https://github.com/mrtanmaypandey/fuel-log/issues).
+
+## Privacy
+
+Everything stays on your device unless you sync, share or export it. See [PRIVACY.md](PRIVACY.md).
+
+## Build it yourself
+
+You need the Android SDK (platform 36) and JDK 21. `./gradlew assembleDebug` makes a test version, and `./gradlew testDebugUnitTest` runs the tests.
