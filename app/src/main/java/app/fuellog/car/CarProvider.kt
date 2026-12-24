@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 /**
- * Read-only figures for the car's home screen: content://app.fuellog.car/summary, one row, or none before a vehicle is added.
- * Guarded by app.fuellog.permission.READ_CAR, which only apps signed with the same key can hold.
+ * Read-only figures for the car's home screen: content://fuellog.mileage.car/summary, one row, or none before a vehicle is added.
+ * Guarded by fuellog.mileage.permission.READ_CAR, which only apps signed with the same key can hold.
  * Times are epoch millis, distances km, volumes litres. Unknown values are null.
  */
 class CarProvider : ContentProvider() {
@@ -42,7 +42,7 @@ class CarProvider : ContentProvider() {
         }
     }
 
-    override fun getType(uri: Uri) = "vnd.android.cursor.item/vnd.app.fuellog.car"
+    override fun getType(uri: Uri) = "vnd.android.cursor.item/vnd.fuellog.mileage.car"
     override fun insert(uri: Uri, values: ContentValues?): Uri? = throw UnsupportedOperationException("read-only")
     override fun update(uri: Uri, values: ContentValues?, s: String?, a: Array<out String>?): Int = throw UnsupportedOperationException("read-only")
     override fun delete(uri: Uri, s: String?, a: Array<out String>?): Int = throw UnsupportedOperationException("read-only")

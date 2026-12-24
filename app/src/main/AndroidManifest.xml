@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
     <!-- Lets Car Home read a summary. Only apps signed with the same key as this one can hold it. -->
-    <permission android:name="app.fuellog.permission.READ_CAR" android:protectionLevel="signature" />
+    <permission android:name="${applicationId}.permission.READ_CAR" android:protectionLevel="signature" />
 
     <application
         android:name=".FuelLogApp"
@@ -36,8 +36,8 @@
             android:name=".car.CarProvider"
             android:authorities="${applicationId}.car"
             android:exported="true"
-            android:readPermission="app.fuellog.permission.READ_CAR"
-            android:writePermission="app.fuellog.permission.READ_CAR" />
+            android:readPermission="${applicationId}.permission.READ_CAR"
+            android:writePermission="${applicationId}.permission.READ_CAR" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
