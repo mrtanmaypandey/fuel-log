@@ -34,6 +34,12 @@ Everything stays on your device unless you sync, share or export it. See [PRIVAC
 
 You need the Android SDK (platform 36) and JDK 21. `./gradlew assembleDebug` makes a test version, and `./gradlew testDebugUnitTest` runs the tests.
 
+## ☕ Support the Developer
+
+If you find Fuel Log helpful, consider supporting its continued development:
+
+[![Buy Me A Tea](https://img.shields.io/badge/Support-Buy%20Me%20A%20Tea-ffd500?style=for-the-badge&logoColor=black)](https://buymeatea.in/bytanmay)
+
 ## Licence
 
 [MIT](LICENSE)
