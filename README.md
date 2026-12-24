@@ -33,3 +33,7 @@ Everything stays on your device unless you sync, share or export it. See [PRIVAC
 ## Build it yourself
 
 You need the Android SDK (platform 36) and JDK 21. `./gradlew assembleDebug` makes a test version, and `./gradlew testDebugUnitTest` runs the tests.
+
+## Licence
+
+[MIT](LICENSE)
