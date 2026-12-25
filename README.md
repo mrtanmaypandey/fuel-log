@@ -2,6 +2,8 @@
 
 A free Android app that works out your real mileage, even if you never fill the tank. No ads, no accounts, no tracking, and it works offline.
 
+**Website: [carhome.bytanmay.com/fuel-log](https://carhome.bytanmay.com/fuel-log)**, with how it works, step by step, and a mileage calculator to try.
+
 Pay a fixed amount at the pump, type the odometer reading, the amount and the price, and Fuel Log does the rest.
 
 - Exact mileage without filling up: tick "Fuel light was on" when it is, and Fuel Log measures the fuel used between two such refuels
