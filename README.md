@@ -19,6 +19,14 @@ Pay a fixed amount at the pump, type the odometer reading, the amount and the pr
 
 Fuel Log works by itself. If your car has an Android display, **[Car Home](https://github.com/mrtanmaypandey/car-home)** is a separate home screen app that can show your fuel left, mileage and due dates.
 
+## Video
+
+[![Play the video: My Car Screen Was Terrible. Here's How I Fixed It](https://i.ytimg.com/vi/Q1OTPQ7tX4A/maxresdefault.jpg)](https://www.youtube.com/watch?v=Q1OTPQ7tX4A&t=57s)
+
+▶ **[Watch on YouTube](https://www.youtube.com/watch?v=Q1OTPQ7tX4A&t=57s)** (in Hindi, from the part about Fuel Log).
+
+Jump to: [how many km of petrol are left](https://www.youtube.com/watch?v=Q1OTPQ7tX4A&t=480s), [syncing the phone and the car](https://www.youtube.com/watch?v=Q1OTPQ7tX4A&t=516s), [service and insurance reminders](https://www.youtube.com/watch?v=Q1OTPQ7tX4A&t=639s).
+
 ## Install
 
 You need Android 7.0 or newer. Distances are in km and fuel in litres.
