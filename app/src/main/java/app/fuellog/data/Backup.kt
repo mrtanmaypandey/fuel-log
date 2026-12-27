@@ -27,7 +27,6 @@ import kotlinx.serialization.json.Json
 data class BackupData(
     val format: String = FORMAT,
     val version: Int = 1,
-    val schema: Int = SCHEMA,
     val exportedAt: Long,
     val deviceName: String,
     val vehicles: List<Vehicle> = emptyList(),
@@ -35,11 +34,17 @@ data class BackupData(
     val expenses: List<Expense> = emptyList(),
     val reminders: List<Reminder> = emptyList(),
     val documents: List<VehicleDocument> = emptyList(),
+    val schema: Int = if (vehicles.any { it.isDual }) DUAL_FUEL_SCHEMA else 2,
 ) {
     companion object {
         const val FORMAT = "fuellog-backup"
-        /** Database schema this app writes. A file with a higher number came from a newer app. */
-        const val SCHEMA = 2
+        /**
+         * Newest data layout this app reads. A file with a higher number came from a newer app and is refused.
+         * Data without a petrol + CNG vehicle is still written as 2, which older apps read (they can safely ignore
+         * missedBefore). With one it is 3, because an older app would add litres and kilograms together.
+         */
+        const val DUAL_FUEL_SCHEMA = 3
+        const val SCHEMA = DUAL_FUEL_SCHEMA
     }
 }
 
@@ -129,12 +134,12 @@ object Csv {
     private fun num(v: Double, places: Int) = String.format(java.util.Locale.US, "%.${places}f", v)
 
     fun refuels(entries: List<FuelEntry>, vehicles: Map<String, Vehicle>): String = buildString {
-        appendLine(row("vehicle", "date", "time", "odometer_km", "amount", "price_per_litre", "litres", "tank_full", "fuel_light_on", "petrol_pump", "note", "entered_by"))
+        appendLine(row("vehicle", "date", "time", "odometer_km", "amount", "price_per_litre", "litres", "tank_full", "fuel_light_on", "petrol_pump", "note", "entered_by", "fuel"))
         entries.filter { it.deletedAt == null }.sortedWith(compareBy({ vehicles[it.vehicleId]?.name }, { it.dateTime })).forEach { e ->
             appendLine(row(
                 vehicles[e.vehicleId]?.name, date(e.dateTime), time(e.dateTime), num(e.odometer, 1), num(e.amount, 2),
                 num(e.pricePerUnit, 2), num(e.litres, 3), if (e.isTankFull) "yes" else "no", if (e.isFuelLightOn) "yes" else "no",
-                e.station, e.note, e.enteredByName,
+                e.station, e.note, e.enteredByName, vehicles[e.vehicleId]?.let { e.fuelFor(it).label },
             ))
         }
     }

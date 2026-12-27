@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import app.fuellog.FuelLogApp
 import app.fuellog.R
 import app.fuellog.data.FuelEntry
+import app.fuellog.data.FuelType
+import app.fuellog.data.Vehicle
 import app.fuellog.data.Repository
 
 @Composable
@@ -111,7 +113,8 @@ fun Tag(text: String, container: Color = MaterialTheme.colorScheme.secondaryCont
 
 /** One refuel in a list. Used on the home screen and in history. */
 @Composable
-fun EntryRow(entry: FuelEntry, currency: String, showDistance: Double?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun EntryRow(entry: FuelEntry, vehicle: Vehicle, currency: String, showDistance: Double?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val fuel = entry.fuelFor(vehicle)
     Row(
         modifier
             .fillMaxWidth()
@@ -120,9 +123,9 @@ fun EntryRow(entry: FuelEntry, currency: String, showDistance: Double?, onClick:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(Fmt.shortDate(entry.dateTime), style = MaterialTheme.typography.titleSmall)
+            Text(Fmt.shortDate(entry.dateTime) + if (vehicle.isDual) "  ·  " + stringResource(fuel.labelRes) else "", style = MaterialTheme.typography.titleSmall)
             Text(
-                "${Fmt.km(entry.odometer)}" + (showDistance?.let { "  ·  +${Fmt.kmPlain(it)} km" } ?: ""),
+                "${Fmt.km(entry.odometer)}" + (showDistance?.takeIf { it > 0 || !vehicle.isDual }?.let { "  ·  +${Fmt.kmPlain(it)} km" } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -132,7 +135,7 @@ fun EntryRow(entry: FuelEntry, currency: String, showDistance: Double?, onClick:
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (entry.isTankFull) Tag(stringResource(R.string.main_tag_tank_full))
+                if (entry.isTankFull) Tag(stringResource(if (fuel == FuelType.CNG) R.string.dual_tag_full else R.string.main_tag_tank_full))
                 if (entry.isFuelLightOn) Tag(stringResource(R.string.main_tag_light_on))
             }
         }
@@ -140,13 +143,18 @@ fun EntryRow(entry: FuelEntry, currency: String, showDistance: Double?, onClick:
         Column(horizontalAlignment = Alignment.End) {
             Text(Fmt.money(currency, entry.amount), style = MaterialTheme.typography.titleMedium)
             Text(
-                "${Fmt.litres(entry.litres)} @ ${Fmt.price(currency, entry.pricePerUnit)}",
+                "${Fmt.quantity(entry.litres, fuel)} @ ${Fmt.price(currency, entry.pricePerUnit, fuel)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
+
+/** "Petrol", or "Petrol + CNG" for a vehicle that takes both. */
+@Composable
+fun fuelLabel(fuel: FuelType, second: FuelType?): String =
+    stringResource(fuel.labelRes) + (second?.let { " + " + stringResource(it.labelRes) } ?: "")
 
 /** Distance driven since the previous refuel, keyed by entry id. Entries are newest first. */
 fun distancesSincePrevious(newestFirst: List<FuelEntry>): Map<String, Double> {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -96,13 +97,13 @@ class DataViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A picked file can be a backup (JSON) or a sync file (encrypted); work out which. */
     fun openFile(uri: Uri) = run {
-        val bytes = read(uri)
+        val bytes = readFile(ctx, uri)
         dialog = if (SyncCrypto.isSyncFile(bytes)) DataDialog.AskImportCode(bytes)
         else DataDialog.ConfirmRestore(BackupCodec.decode(bytes.decodeToString()))
     }
 
     fun restore(data: BackupData, replace: Boolean) = run {
-        safetyBackup()
+        keepSafetyCopy(ctx, repo)
         if (replace) {
             repo.replaceAll(data)
             dialog = DataDialog.Message(str(R.string.settings_msg_restored_title), str(R.string.settings_msg_restored, summary(data)))
@@ -143,7 +144,7 @@ class DataViewModel(app: Application) : AndroidViewModel(app) {
             return@run
         }
         val data = BackupCodec.decode(plain.decodeToString())
-        safetyBackup()
+        keepSafetyCopy(ctx, repo)
         dialog = DataDialog.Message(str(R.string.settings_msg_sync_imported_title), str(R.string.settings_msg_sync_imported, data.deviceName, repo.merge(data).describe(ctx.localized().resources)))
     }
 
@@ -167,13 +168,6 @@ class DataViewModel(app: Application) : AndroidViewModel(app) {
         AutoBackupWorker.cancel(ctx)
     }
 
-    /** Before any restore or import, keep a copy of the current data inside the app (newest 3). */
-    private suspend fun safetyBackup() = withContext(Dispatchers.IO) {
-        val dir = File(ctx.filesDir, "backups").apply { mkdirs() }
-        File(dir, BackupCodec.fileName("before-restore", "json")).writeText(BackupCodec.encode(repo.snapshot()))
-        dir.listFiles()?.sortedByDescending { it.name }?.drop(3)?.forEach { it.delete() }
-    }
-
     private suspend fun write(uri: Uri, bytes: ByteArray) = withContext(Dispatchers.IO) {
         val out = try {
             ctx.contentResolver.openOutputStream(uri, "wt")
@@ -183,26 +177,6 @@ class DataViewModel(app: Application) : AndroidViewModel(app) {
             ctx.contentResolver.openOutputStream(uri, "w")
         }
         (out ?: throw FileNotFoundException(str(R.string.settings_err_open_write))).use { it.write(bytes) }
-    }
-
-    /** Reads at most [MAX_FILE_BYTES]; anything bigger can't be ours and would run the phone out of memory. */
-    private suspend fun read(uri: Uri): ByteArray = withContext(Dispatchers.IO) {
-        val input = ctx.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(str(R.string.settings_err_open))
-        input.use { stream ->
-            val out = java.io.ByteArrayOutputStream()
-            val buf = ByteArray(64 * 1024)
-            while (true) {
-                val n = stream.read(buf)
-                if (n < 0) break
-                out.write(buf, 0, n)
-                if (out.size() > MAX_FILE_BYTES) throw BackupFormatException("This file is too big to be a Fuel Log backup or sync file.", R.string.settings_err_too_big)
-            }
-            out.toByteArray()
-        }
-    }
-
-    private companion object {
-        const val MAX_FILE_BYTES = 20 * 1024 * 1024
     }
 
     private fun summary(d: BackupData): String {
@@ -219,7 +193,7 @@ class DataViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 @Composable
-fun DataSection(onSync: () -> Unit, sectionTitle: @Composable (String) -> Unit) {
+fun DataSection(onSync: () -> Unit, onImport: () -> Unit, sectionTitle: @Composable (String) -> Unit) {
     val vm: DataViewModel = viewModel()
     val context = LocalContext.current
 
@@ -266,6 +240,10 @@ fun DataSection(onSync: () -> Unit, sectionTitle: @Composable (String) -> Unit) 
             style = MaterialTheme.typography.bodySmall, color = muted,
         )
         Button(stringResource(R.string.settings_send_sync_file)) { vm.askExportCode() }
+
+        sectionTitle(stringResource(R.string.import_section))
+        Text(stringResource(R.string.import_section_hint), style = MaterialTheme.typography.bodySmall, color = muted)
+        androidx.compose.material3.Button(onClick = onImport, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.import_from_fuelio)) }
 
         sectionTitle(stringResource(R.string.settings_section_export))
         Button(stringResource(R.string.settings_export_refuels)) { refuelCsv.launch(BackupCodec.fileName("fuellog-refuels", "csv")) }
@@ -315,7 +293,7 @@ fun DataSection(onSync: () -> Unit, sectionTitle: @Composable (String) -> Unit) 
 
 @Composable
 private fun Button(text: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(text) }
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(text) }
 }
 
 @Composable

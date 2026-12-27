@@ -1,0 +1,4 @@
+New: petrol + CNG in one car, with CNG mileage in km/kg and one cost per km for both fuels.
+New: import your refuels and costs from Fuelio, in Settings.
+Fixed: CNG-only vehicles now show kg and km/kg instead of litres.
+Update every phone and display that shares a petrol + CNG car.

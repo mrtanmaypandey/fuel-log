@@ -14,6 +14,8 @@ Pay a fixed amount at the pump, type the odometer reading, the amount and the pr
 - Other costs too: service, tyres, parking and tolls, for your true cost per km
 - Sync with a second device directly over Wi-Fi or a hotspot, without internet
 - Backup to a file, automatic weekly backup, and CSV export
+- Petrol + CNG cars: log both fuels, with CNG mileage in km/kg and one cost per km
+- Import your old refuels and costs from Fuelio
 - Phones and car displays, wide and upright
 - English and Hindi, light and dark
 
@@ -29,7 +31,7 @@ Jump to: [how many km of petrol are left](https://www.youtube.com/watch?v=Q1OTPQ
 
 ## Install
 
-You need Android 7.0 or newer. Distances are in km and fuel in litres.
+You need Android 7.0 or newer. Distances are in km and fuel in litres, or kg for CNG.
 
 1. Download the `.apk` file from [Releases](https://github.com/mrtanmaypandey/fuel-log/releases/latest).
 2. Open it and allow installing from that source when asked.

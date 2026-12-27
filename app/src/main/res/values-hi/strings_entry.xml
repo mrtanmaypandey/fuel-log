@@ -63,4 +63,6 @@
     <string name="entry_odometer_optional_hint">इससे सर्विस रिमाइंडर को मौजूदा रीडिंग पता रहती है</string>
     <string name="entry_expense_note_placeholder">जैसे: होंडा सर्विस सेंटर पर ऑयल चेंज</string>
     <string name="entry_expense_delete_title">यह खर्च हटाएं?</string>
+    <string name="entry_missed">इससे पहले का एक रिफ्यूल दर्ज नहीं है</string>
+    <string name="entry_missed_detail">उस बीच का माइलेज नहीं गिना जाता। छूटा हुआ रिफ्यूल जोड़ने के बाद यह टिक हटा दें।</string>
 </resources>

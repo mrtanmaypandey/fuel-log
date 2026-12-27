@@ -1,6 +1,7 @@
 package app.fuellog.data
 
 import androidx.annotation.StringRes
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import app.fuellog.R
 import androidx.room.Index
@@ -14,7 +15,10 @@ enum class VehicleType(val label: String, @StringRes val labelRes: Int) {
 }
 
 enum class FuelType(val label: String, @StringRes val labelRes: Int) {
-    PETROL("Petrol", R.string.fuel_petrol), DIESEL("Diesel", R.string.fuel_diesel), CNG("CNG", R.string.fuel_cng),
+    PETROL("Petrol", R.string.fuel_petrol), DIESEL("Diesel", R.string.fuel_diesel), CNG("CNG", R.string.fuel_cng);
+
+    /** CNG is sold by weight. The "litres" of a CNG refuel are kilograms. */
+    val unit: String get() = if (this == CNG) "kg" else "L"
 }
 
 /**
@@ -38,7 +42,12 @@ data class Vehicle(
     val updatedAt: Long,
     val deletedAt: Long? = null,
     val deviceId: String,
-)
+    /** CNG for a car that runs on petrol and CNG ([fuelType] is then petrol, and the tank fields are the petrol tank's). */
+    val secondFuel: FuelType? = null,
+    val cngCapacityKg: Double? = null,
+) {
+    val isDual: Boolean get() = secondFuel != null
+}
 
 @Serializable
 @Entity(
@@ -63,7 +72,13 @@ data class FuelEntry(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,
-)
+    /** At least one refuel before this one was never logged, so the fuel burned since the previous entry is unknown. */
+    @ColumnInfo(defaultValue = "0") val missedBefore: Boolean = false,
+    /** Which fuel, in a vehicle that takes two; null means its main one. Read it with [fuelFor]. */
+    val fuel: FuelType? = null,
+) {
+    fun fuelFor(v: Vehicle): FuelType = if (v.isDual) fuel ?: v.fuelType else v.fuelType
+}
 
 enum class ExpenseCategory(val label: String, @StringRes val labelRes: Int) {
     SERVICE("Service", R.string.expense_service), REPAIR("Repair", R.string.expense_repair),

@@ -56,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.fuellog.data.Expense
 import app.fuellog.data.FuelEntry
 import app.fuellog.data.Repository
+import app.fuellog.data.Vehicle
 import app.fuellog.ui.common.BackTopBar
 import app.fuellog.ui.common.Centered
 import app.fuellog.ui.common.EntryRow
@@ -67,10 +68,13 @@ import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class HistoryViewModel(private val repo: Repository, vehicleId: String) : ViewModel() {
+    val vehicle: StateFlow<Vehicle?> =
+        repo.vehicles().map { all -> all.firstOrNull { it.id == vehicleId } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val entries: StateFlow<List<FuelEntry>?> =
         repo.entries(vehicleId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val expenses: StateFlow<List<Expense>?> =
@@ -92,6 +96,7 @@ fun HistoryScreen(
 ) {
     val repository = repo()
     val vm: HistoryViewModel = viewModel { HistoryViewModel(repository, vehicleId) }
+    val vehicle by vm.vehicle.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
     val expenses by vm.expenses.collectAsStateWithLifecycle()
     val currency by repository.prefs.currency.collectAsStateWithLifecycle()
@@ -130,18 +135,19 @@ fun HistoryScreen(
                 }
                 if (tab == 0) {
                     val list = entries ?: return@Column
+                    val v = vehicle ?: return@Column
                     if (list.isEmpty()) Empty(stringResource(R.string.entry_refuels_empty))
                     else {
                         val distances = distancesSincePrevious(list)
                         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                             grouped(list, { it.dateTime }, { it.id }, { month ->
-                                "${Fmt.money(currency, month.sumOf { it.amount })} · ${Fmt.litres(month.sumOf { it.litres })}"
+                                "${Fmt.money(currency, month.sumOf { it.amount })} · ${Fmt.quantity(month, v)}"
                             }) { e ->
                                 SwipeToDelete(onDelete = {
                                     vm.setDeleted(e, true)
                                     undoable(refuelDeletedMsg) { vm.setDeleted(e, false) }
                                 }) {
-                                    EntryRow(e, currency, distances[e.id], onClick = { onEdit(e.id) },
+                                    EntryRow(e, v, currency, distances[e.id], onClick = { onEdit(e.id) },
                                         modifier = Modifier.background(MaterialTheme.colorScheme.surface))
                                 }
                             }

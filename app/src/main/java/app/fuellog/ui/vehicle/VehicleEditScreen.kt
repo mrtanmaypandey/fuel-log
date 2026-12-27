@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -59,6 +61,7 @@ import app.fuellog.ui.common.BackTopBar
 import app.fuellog.ui.common.Centered
 import app.fuellog.ui.common.Fmt
 import app.fuellog.ui.common.NumberField
+import app.fuellog.ui.common.fuelLabel
 import app.fuellog.ui.common.repo
 import app.fuellog.ui.theme.VEHICLE_COLOR_COUNT
 import app.fuellog.ui.theme.vehicleColor
@@ -70,6 +73,10 @@ data class VehicleForm(
     val name: String = "",
     val type: VehicleType = VehicleType.CAR,
     val fuelType: FuelType = FuelType.PETROL,
+    val secondFuel: FuelType? = null,
+    /** Refuels of both fuels are logged, so going back to one fuel would add up litres and kilograms. */
+    val hasBothFuels: Boolean = false,
+    val cng: String = "",
     val tank: String = "",
     val reserve: String = "",
     val startOdo: String = "",
@@ -81,7 +88,8 @@ data class VehicleForm(
     val startOdoError get() = Fmt.parse(startOdo)?.let { it < 0 } ?: true
     val tankError get() = tank.isNotBlank() && (Fmt.parse(tank)?.let { it <= 0 } ?: true)
     val reserveError get() = reserve.isNotBlank() && (Fmt.parse(reserve)?.let { r -> r < 0 || Fmt.parse(tank)?.let { r >= it } == true } ?: true)
-    val valid get() = !nameError && !startOdoError && !tankError && !reserveError
+    val cngError get() = secondFuel != null && cng.isNotBlank() && (Fmt.parse(cng)?.let { it <= 0 } ?: true)
+    val valid get() = !nameError && !startOdoError && !tankError && !reserveError && !cngError
 }
 
 class VehicleEditViewModel(private val repo: Repository, private val id: String?) : ViewModel() {
@@ -95,7 +103,9 @@ class VehicleEditViewModel(private val repo: Repository, private val id: String?
                 VehicleForm(loaded = true)
             } else {
                 VehicleForm(
-                    loaded = true, original = v, name = v.name, type = v.type, fuelType = v.fuelType,
+                    loaded = true, original = v, name = v.name, type = v.type, fuelType = v.fuelType, secondFuel = v.secondFuel,
+                    hasBothFuels = v.isDual && repo.entriesOldestFirst(v.id).distinctBy { it.fuelFor(v) }.size > 1,
+                    cng = v.cngCapacityKg?.let { Fmt.input(it) } ?: "",
                     tank = v.tankCapacityL?.let { Fmt.input(it) } ?: "",
                     reserve = v.reserveL?.let { Fmt.input(it) } ?: "",
                     startOdo = Fmt.input(v.startOdometer, 1), colorIndex = v.colorIndex,
@@ -114,11 +124,14 @@ class VehicleEditViewModel(private val repo: Repository, private val id: String?
                 id = "", name = "", type = f.type, fuelType = f.fuelType, tankCapacityL = null, reserveL = null,
                 startOdometer = 0.0, colorIndex = 0, createdAt = 0, updatedAt = 0, deviceId = "",
             )
+            // Its refuels so far were CNG; from now on an unmarked one means petrol.
+            if (base.fuelType == FuelType.CNG && f.secondFuel != null && base.id.isNotEmpty()) repo.markFuel(base.id, FuelType.CNG)
             val saved = repo.saveVehicle(
                 base.copy(
                     name = f.name.trim(), type = f.type, fuelType = f.fuelType,
                     tankCapacityL = Fmt.parse(f.tank), reserveL = Fmt.parse(f.reserve),
                     startOdometer = Fmt.parse(f.startOdo)!!, colorIndex = f.colorIndex,
+                    secondFuel = f.secondFuel, cngCapacityKg = if (f.secondFuel != null) Fmt.parse(f.cng) else null,
                 )
             )
             if (f.original == null) repo.prefs.selectedVehicleId = saved.id
@@ -175,15 +188,20 @@ fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
                 }
 
                 Label(stringResource(R.string.main_vehicle_fuel))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    FuelType.entries.forEachIndexed { i, t ->
-                        SegmentedButton(
-                            selected = f.fuelType == t,
-                            onClick = { vm.update(f.copy(fuelType = t)) },
-                            shape = SegmentedButtonDefaults.itemShape(i, FuelType.entries.size),
-                        ) { Text(stringResource(t.labelRes)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (FuelType.entries.map { it to null } + (FuelType.PETROL to FuelType.CNG)).forEach { (fuel, second) ->
+                        val selected = f.fuelType == fuel && f.secondFuel == second
+                        FilterChip(
+                            selected = selected, enabled = selected || !f.hasBothFuels,
+                            onClick = { vm.update(f.copy(fuelType = fuel, secondFuel = second)) },
+                            label = { Text(fuelLabel(fuel, second)) }, modifier = Modifier.heightIn(min = 48.dp),
+                        )
                     }
                 }
+                if (f.secondFuel != null) Text(
+                    stringResource(if (f.hasBothFuels) R.string.dual_locked else R.string.dual_vehicle_hint),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
                 NumberField(
                     f.startOdo, { vm.update(f.copy(startOdo = it)) }, stringResource(R.string.main_vehicle_odo), Modifier.fillMaxWidth(),
@@ -195,16 +213,22 @@ fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NumberField(
-                        f.tank, { vm.update(f.copy(tank = it)) }, stringResource(R.string.main_vehicle_tank), Modifier.weight(1f),
-                        suffix = "L", supporting = if (f.tankError) stringResource(R.string.main_vehicle_check_this) else stringResource(R.string.main_vehicle_optional),
+                        f.tank, { vm.update(f.copy(tank = it)) }, stringResource(if (f.secondFuel != null) R.string.dual_petrol_tank else R.string.main_vehicle_tank), Modifier.weight(1f),
+                        suffix = f.fuelType.unit, supporting = if (f.tankError) stringResource(R.string.main_vehicle_check_this) else stringResource(R.string.main_vehicle_optional),
                         isError = f.showErrors && f.tankError,
                     )
                     NumberField(
                         f.reserve, { vm.update(f.copy(reserve = it)) }, stringResource(R.string.main_vehicle_reserve), Modifier.weight(1f),
-                        suffix = "L", supporting = if (f.reserveError) stringResource(R.string.main_vehicle_reserve_error) else stringResource(R.string.main_vehicle_optional),
+                        suffix = f.fuelType.unit, supporting = if (f.reserveError) stringResource(R.string.main_vehicle_reserve_error) else stringResource(R.string.main_vehicle_optional),
                         isError = f.showErrors && f.reserveError,
                     )
                 }
+
+                if (f.secondFuel != null) NumberField(
+                    f.cng, { vm.update(f.copy(cng = it)) }, stringResource(R.string.dual_cylinder), Modifier.fillMaxWidth(),
+                    suffix = "kg", supporting = stringResource(if (f.cngError) R.string.main_vehicle_check_this else R.string.dual_cylinder_hint),
+                    isError = f.showErrors && f.cngError,
+                )
 
                 Label(stringResource(R.string.main_vehicle_colour))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

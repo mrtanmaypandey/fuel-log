@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
                             onRefuel = { nav.navigate("refuel/$it") },
                             onEditEntry = { v, e -> nav.navigate("refuel/$v?entryId=$e") },
                             onHistory = { nav.navigate("history/$it") },
+                            onImport = { nav.navigate("import") },
                             onSettings = { nav.navigate("settings") },
                             onDashboard = { nav.navigate("dashboard/$it") },
                             onCompare = { nav.navigate("compare") },
@@ -191,7 +192,11 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable("compare") { CompareScreen(onBack = back) }
-                    composable("settings") { SettingsScreen(onBack = back, onSync = { nav.navigate("sync") }) }
+                    composable("settings") { SettingsScreen(onBack = back, onSync = { nav.navigate("sync") }, onImport = { nav.navigate("import") }) }
+                    composable("import") {
+                        // A fresh first page, so it opens on the vehicle just imported (or without it, after an undo).
+                        app.fuellog.ui.imports.ImportScreen(onBack = back, onOpenVehicle = { nav.navigate("home") { popUpTo("home") { inclusive = true } } })
+                    }
                     composable("sync") { app.fuellog.ui.sync.SyncScreen(onBack = back) }
                 }
                 val current by nav.currentBackStackEntryAsState()

@@ -52,7 +52,8 @@ interface FuelEntryDao {
     /** Latest price paid for this fuel type across all vehicles ("price memory"). */
     @Query(
         """SELECT fe.pricePerUnit FROM fuel_entries fe JOIN vehicles v ON v.id = fe.vehicleId
-           WHERE v.fuelType = :fuelType AND fe.deletedAt IS NULL
+           WHERE (CASE WHEN v.secondFuel IS NULL THEN v.fuelType ELSE COALESCE(fe.fuel, v.fuelType) END) = :fuelType
+             AND fe.deletedAt IS NULL
            ORDER BY fe.dateTime DESC LIMIT 1"""
     )
     suspend fun lastPrice(fuelType: String): Double?
@@ -154,9 +155,9 @@ interface DocumentDao {
 
 @Database(
     entities = [Vehicle::class, FuelEntry::class, Expense::class, Reminder::class, VehicleDocument::class],
-    version = 2,
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun vehicles(): VehicleDao

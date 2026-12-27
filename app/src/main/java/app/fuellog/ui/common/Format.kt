@@ -1,5 +1,8 @@
 package app.fuellog.ui.common
 
+import app.fuellog.data.FuelEntry
+import app.fuellog.data.FuelType
+import app.fuellog.data.Vehicle
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -25,13 +28,16 @@ object Fmt {
     private val oneDecimal = DecimalFormat("0.0", symbols)
 
     fun money(symbol: String, v: Double) = symbol + moneyFmt.format(v)
-    fun price(symbol: String, v: Double) = symbol + litreFmt.format(v) + "/L"
+    fun price(symbol: String, v: Double, fuel: FuelType) = symbol + litreFmt.format(v) + "/" + fuel.unit
     fun km(v: Double) = kmFmt.format(v) + " km"
     /** Whole km, for estimates and averages where a decimal is false precision. */
     fun kmWhole(v: Double) = DecimalFormat("#,##0", symbols).format(v) + " km"
     fun moneyWhole(symbol: String, v: Double) = symbol + DecimalFormat("#,##0", symbols).format(v)
     fun kmPlain(v: Double): String = kmFmt.format(v)
-    fun litres(v: Double) = litreFmt.format(v) + " L"
+    fun quantity(v: Double, fuel: FuelType) = litreFmt.format(v) + " " + fuel.unit
+    /** "14.20 kg + 5.00 L" for a vehicle that takes two fuels: the units can't be added together. */
+    fun quantity(entries: List<FuelEntry>, v: Vehicle): String =
+        entries.groupBy { it.fuelFor(v) }.toSortedMap(compareByDescending { it }).map { (f, l) -> quantity(l.sumOf { it.litres }, f) }.joinToString(" + ")
 
     private fun zoned(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     fun date(ms: Long): String = dateFmt.format(zoned(ms))
@@ -44,7 +50,7 @@ object Fmt {
     fun monthAxis(m: java.time.YearMonth): String =
         if (m.monthValue == 1) monthYearShortFmt.format(m) else monthShortFmt.format(m)
 
-    fun kmpl(v: Double) = oneDecimal.format(v) + " km/l"
+    fun mileage(v: Double, fuel: FuelType) = oneDecimal.format(v) + if (fuel == FuelType.CNG) " km/kg" else " km/l"
     fun perKm(symbol: String, v: Double) = symbol + litreFmt.format(v) + "/km"
 
     /** Number for a text field: no grouping, at most [decimals] places, no trailing zeros. */

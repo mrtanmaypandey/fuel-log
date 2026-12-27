@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.fuellog.data.FuelType
 import app.fuellog.domain.Field
 import app.fuellog.domain.RefuelIssue
 import app.fuellog.ui.common.BackTopBar
@@ -110,8 +115,19 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
                 Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                if (f.vehicle?.isDual == true) {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        listOf(FuelType.CNG, FuelType.PETROL).forEachIndexed { i, t ->
+                            SegmentedButton(
+                                selected = f.fuel == t, onClick = { vm.setFuel(t) }, shape = SegmentedButtonDefaults.itemShape(i, 2),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text(stringResource(t.labelRes)) }
+                        }
+                    }
+                }
                 DateTimeRow(f.dateTime, vm::setDateTime)
 
+                val cng = f.fuel == FuelType.CNG
                 val odo = f.odometerValue
                 val since = if (odo != null && f.lastOdometer != null && odo > f.lastOdometer) odo - f.lastOdometer else null
                 NumberField(
@@ -145,32 +161,39 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NumberField(
-                        f.price, { vm.setNumber(Field.PRICE, it) }, stringResource(R.string.entry_price_per_litre), Modifier.weight(1f),
+                        f.price, { vm.setNumber(Field.PRICE, it) }, stringResource(if (cng) R.string.dual_price_per_kg else R.string.entry_price_per_litre), Modifier.weight(1f),
                         prefix = currency, isError = f.showErrors && f.priceError,
                         highlighted = f.computed == Field.PRICE,
                         supporting = if (f.computed == Field.PRICE) stringResource(R.string.entry_calculated) else null,
                     )
                     NumberField(
-                        f.litres, { vm.setNumber(Field.LITRES, it) }, stringResource(R.string.entry_litres), Modifier.weight(1f),
-                        suffix = "L", isError = f.showErrors && f.litresError,
+                        f.litres, { vm.setNumber(Field.LITRES, it) }, stringResource(if (cng) R.string.dual_kg else R.string.entry_litres), Modifier.weight(1f),
+                        suffix = f.fuel.unit, isError = f.showErrors && f.litresError,
                         highlighted = f.computed == Field.LITRES,
                         supporting = if (f.computed == Field.LITRES) stringResource(R.string.entry_calculated) else null,
                     )
                 }
                 Text(
-                    stringResource(R.string.entry_two_of_three_hint),
+                    stringResource(if (cng) R.string.dual_two_of_three_hint else R.string.entry_two_of_three_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                CheckRow(
+                if (f.asksLight) CheckRow(
                     stringResource(R.string.entry_fuel_light),
                     stringResource(R.string.entry_fuel_light_detail),
                     f.fuelLight, vm::setFuelLight,
                 )
-                CheckRow(stringResource(R.string.entry_tank_full), stringResource(R.string.entry_tank_full_detail), f.tankFull, vm::setTankFull)
+                if (f.asksFull) CheckRow(
+                    stringResource(if (cng) R.string.dual_full else R.string.entry_tank_full),
+                    stringResource(if (cng) R.string.dual_full_detail else R.string.entry_tank_full_detail), f.tankFull, vm::setTankFull)
 
-                f.issues.forEach { IssueCard(it, currency) }
+                // Only imported refuels can have this mark, so only they show it. Untick it once the missing one is added.
+                if (f.original?.missedBefore == true) {
+                    CheckRow(stringResource(R.string.entry_missed), stringResource(R.string.entry_missed_detail), f.missedBefore, vm::setMissedBefore)
+                }
+
+                f.issues.forEach { IssueCard(it, f.fuel, currency) }
                 if (f.hasBlocking) {
                     CheckRow(
                         stringResource(R.string.entry_override),
@@ -236,13 +259,13 @@ private fun CheckRow(title: String, detail: String, checked: Boolean, onChange: 
 }
 
 @Composable
-private fun IssueCard(issue: RefuelIssue, currency: String) {
+private fun IssueCard(issue: RefuelIssue, fuel: FuelType, currency: String) {
     val text = when (issue) {
         is RefuelIssue.BelowStart -> stringResource(R.string.entry_issue_below_start, Fmt.km(issue.startOdometer))
         is RefuelIssue.BelowPrevious -> stringResource(R.string.entry_issue_below_previous, Fmt.date(issue.dateTime), Fmt.km(issue.odometer))
         is RefuelIssue.AboveNext -> stringResource(R.string.entry_issue_above_next, Fmt.date(issue.dateTime), Fmt.km(issue.odometer))
-        is RefuelIssue.OverTank -> stringResource(R.string.entry_issue_over_tank, Fmt.litres(issue.litres), Fmt.input(issue.capacity, 1))
-        is RefuelIssue.PriceJump -> stringResource(R.string.entry_issue_price_jump, issue.percent, Fmt.price(currency, issue.reference))
+        is RefuelIssue.OverTank -> stringResource(if (fuel == FuelType.CNG) R.string.dual_over_cylinder else R.string.entry_issue_over_tank, Fmt.quantity(issue.litres, fuel), Fmt.input(issue.capacity, 1))
+        is RefuelIssue.PriceJump -> stringResource(R.string.entry_issue_price_jump, issue.percent, Fmt.price(currency, issue.reference, fuel))
         is RefuelIssue.LongGap -> stringResource(R.string.entry_issue_long_gap, Fmt.km(issue.distance), Fmt.km(issue.usual))
     }
     val colors = if (issue.blocking) {

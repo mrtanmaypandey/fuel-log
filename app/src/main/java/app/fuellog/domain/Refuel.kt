@@ -41,6 +41,7 @@ object RefuelValidator {
 
     /**
      * @param others the vehicle's other live entries (not the one being edited), any order.
+     * @param sameFuel whether an entry's price can be compared with this one, for vehicles that take two fuels.
      * @param fallbackPrice last known price for this fuel type, used when there's no earlier entry.
      */
     fun check(
@@ -52,6 +53,7 @@ object RefuelValidator {
         tankCapacity: Double?,
         others: List<FuelEntry>,
         fallbackPrice: Double?,
+        sameFuel: (FuelEntry) -> Boolean = { true },
     ): List<RefuelIssue> {
         val issues = mutableListOf<RefuelIssue>()
         val sorted = others.sortedBy { it.dateTime }
@@ -82,7 +84,7 @@ object RefuelValidator {
             issues += RefuelIssue.OverTank(litres, tankCapacity)
         }
 
-        val reference = prev?.pricePerUnit ?: fallbackPrice
+        val reference = sorted.lastOrNull { it.dateTime <= dateTime && sameFuel(it) }?.pricePerUnit ?: fallbackPrice
         if (price != null && price > 0 && reference != null && reference > 0) {
             val change = abs(price - reference) / reference
             if (change > PRICE_JUMP_LIMIT) {

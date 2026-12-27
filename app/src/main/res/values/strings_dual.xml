@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dual_avg_mileage">Average mileage on CNG</string>
+    <string name="dual_shows_after">Shows after two full CNG fills.</string>
+    <string name="dual_avg_note">Measured between CNG fills, with the distance you drove on petrol taken off.</string>
+    <string name="dual_avg_note_high">Measured between CNG fills. Reads a little high until you\'ve logged two petrol refuels.</string>
+    <string name="dual_plan_cng">Next CNG fill around</string>
+    <string name="dual_cng_cost_km">CNG cost per km</string>
+    <string name="dual_petrol_cost_km">Petrol cost per km</string>
+    <string name="dual_cng_spent">Spent on CNG</string>
+    <string name="dual_petrol_spent">Spent on petrol</string>
+    <string name="dual_petrol_mileage">Petrol mileage, before CNG</string>
+    <string name="dual_km_per_kg">km per kg</string>
+    <string name="dual_per_kg">per kg</string>
+    <string name="dual_compare_units">CNG is in km per kg, so don\'t compare it directly with km per litre</string>
+    <string name="dual_price_per_kg">Price per kg</string>
+    <string name="dual_kg">Kilograms</string>
+    <string name="dual_two_of_three_hint">Fill in any two of amount, price and kg; the third is worked out.</string>
+    <string name="dual_full">Cylinder filled up</string>
+    <string name="dual_full_detail">CNG pumps normally fill it. Untick if yours stopped early.</string>
+    <string name="dual_over_cylinder">%1$s is more than the %2$s kg cylinder holds.</string>
+    <string name="dual_vehicle_hint">You\'ll pick petrol or CNG each time you refuel. Refuels logged so far stay as they are.</string>
+    <string name="dual_locked">This car has refuels of both fuels, so it stays petrol + CNG.</string>
+    <string name="dual_petrol_tank">Petrol tank</string>
+    <string name="dual_cylinder">CNG cylinder</string>
+    <string name="dual_cylinder_hint">Optional. The most kg it has taken, not its size in litres.</string>
+    <string name="dual_import_becomes">%1$s will become a petrol + CNG car.</string>
+    <string name="dual_next_full">A full cylinder should take you about %1$s.</string>
+    <string name="dual_tag_full">Filled up</string>
+</resources>

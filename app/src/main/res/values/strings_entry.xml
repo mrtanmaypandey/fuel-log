@@ -63,4 +63,6 @@
     <string name="entry_odometer_optional_hint">Helps service reminders know the current reading</string>
     <string name="entry_expense_note_placeholder">e.g. Oil change at Honda service centre</string>
     <string name="entry_expense_delete_title">Delete this expense?</string>
+    <string name="entry_missed">A refuel is missing before this one</string>
+    <string name="entry_missed_detail">Mileage across that gap isn\'t counted. Untick it once you\'ve added the missing refuel.</string>
 </resources>

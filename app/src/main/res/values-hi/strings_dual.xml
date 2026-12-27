@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dual_avg_mileage">CNG पर औसत माइलेज</string>
+    <string name="dual_shows_after">CNG दो बार फुल भरवाने के बाद दिखेगा।</string>
+    <string name="dual_avg_note">CNG भरवाने के बीच मापा गया, पेट्रोल पर चली दूरी घटाकर।</string>
+    <string name="dual_avg_note_high">CNG भरवाने के बीच मापा गया। पेट्रोल के दो रिफ्यूल जुड़ने तक थोड़ा ज़्यादा दिखेगा।</string>
+    <string name="dual_plan_cng">अगली बार CNG लगभग यहाँ भरवाएँ</string>
+    <string name="dual_cng_cost_km">CNG खर्च प्रति km</string>
+    <string name="dual_petrol_cost_km">पेट्रोल खर्च प्रति km</string>
+    <string name="dual_cng_spent">CNG पर खर्च</string>
+    <string name="dual_petrol_spent">पेट्रोल पर खर्च</string>
+    <string name="dual_petrol_mileage">CNG से पहले पेट्रोल का माइलेज</string>
+    <string name="dual_km_per_kg">km प्रति किलो</string>
+    <string name="dual_per_kg">प्रति किलो</string>
+    <string name="dual_compare_units">CNG km प्रति किलो में है, इसलिए इसकी सीधी तुलना km प्रति लीटर से न करें</string>
+    <string name="dual_price_per_kg">प्रति किलो कीमत</string>
+    <string name="dual_kg">किलो</string>
+    <string name="dual_two_of_three_hint">रकम, कीमत और किलो में से कोई भी दो भरें; तीसरा अपने आप निकल आएगा।</string>
+    <string name="dual_full">सिलेंडर फुल भरवाया</string>
+    <string name="dual_full_detail">CNG पंप आमतौर पर फुल भरते हैं। कम भरा हो तो टिक हटा दें।</string>
+    <string name="dual_over_cylinder">%1$s, %2$s kg के सिलेंडर से ज़्यादा है।</string>
+    <string name="dual_vehicle_hint">हर रिफ्यूल पर आप पेट्रोल या CNG चुनेंगे। अब तक के रिफ्यूल वैसे ही रहेंगे।</string>
+    <string name="dual_locked">इस गाड़ी में दोनों ईंधन के रिफ्यूल हैं, इसलिए यह पेट्रोल + CNG ही रहेगी।</string>
+    <string name="dual_petrol_tank">पेट्रोल टैंक</string>
+    <string name="dual_cylinder">CNG सिलेंडर</string>
+    <string name="dual_cylinder_hint">वैकल्पिक। इसमें ज़्यादा से ज़्यादा कितने किलो भरे, लीटर वाली साइज़ नहीं।</string>
+    <string name="dual_import_becomes">%1$s पेट्रोल + CNG गाड़ी बन जाएगी।</string>
+    <string name="dual_next_full">फुल सिलेंडर से आप लगभग %1$s चल सकते हैं।</string>
+    <string name="dual_tag_full">फुल भरवाया</string>
+</resources>

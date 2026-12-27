@@ -1,5 +1,7 @@
 package app.fuellog.ui.home
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -54,6 +57,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.fuellog.R
 import app.fuellog.data.DocumentType
 import app.fuellog.data.FuelEntry
+import app.fuellog.data.FuelType
 import app.fuellog.data.Repository
 import app.fuellog.data.Vehicle
 import app.fuellog.data.VehicleDocument
@@ -72,6 +76,7 @@ import app.fuellog.ui.common.ColorDot
 import app.fuellog.ui.common.EntryRow
 import app.fuellog.ui.common.Fmt
 import app.fuellog.ui.common.distancesSincePrevious
+import app.fuellog.ui.common.fuelLabel
 import app.fuellog.ui.common.repo
 import app.fuellog.ui.theme.vehicleColor
 import java.time.Instant
@@ -124,7 +129,7 @@ class HomeViewModel(private val repo: Repository) : ViewModel() {
                         }
                     HomeState(
                         true, vehicles, selected, entries, currency,
-                        MileageEngine.stats(entries, selected.tankCapacityL, selected.reserveL),
+                        MileageEngine.stats(selected, entries),
                         due.sortedBy { if (it.status == DueStatus.OVERDUE) 0 else 1 },
                     )
                 }
@@ -146,6 +151,7 @@ fun HomeScreen(
     onEditEntry: (vehicleId: String, entryId: String) -> Unit,
     onHistory: (String) -> Unit,
     onSettings: () -> Unit,
+    onImport: () -> Unit,
     onDashboard: (String) -> Unit,
     onCompare: () -> Unit,
     onAddExpense: (String) -> Unit,
@@ -169,7 +175,7 @@ fun HomeScreen(
         Centered(Modifier.padding(padding), maxWidth = 1100.dp) {
             when {
                 !state.loaded -> Unit
-                state.selected == null -> EmptyState(onAddVehicle)
+                state.selected == null -> EmptyState(onAddVehicle, onImport)
                 else -> VehicleHome(state, vm::select, onAddVehicle, onEditVehicle, onRefuel, onEditEntry, onHistory, onDashboard, onAddExpense, onReminders)
             }
         }
@@ -177,9 +183,9 @@ fun HomeScreen(
 }
 
 @Composable
-private fun EmptyState(onAddVehicle: () -> Unit) {
+private fun EmptyState(onAddVehicle: () -> Unit, onImport: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -197,7 +203,9 @@ private fun EmptyState(onAddVehicle: () -> Unit) {
             Spacer(Modifier.size(8.dp))
             Text(stringResource(R.string.main_add_vehicle))
         }
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onImport, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.import_home_link), textAlign = TextAlign.Center) }
+        Spacer(Modifier.height(24.dp))
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(R.string.main_tip_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
@@ -294,7 +302,7 @@ private fun VehicleHome(
         }
         recent.forEachIndexed { i, e ->
             item(key = e.id) {
-                EntryRow(e, state.currency, distances[e.id], onClick = { onEditEntry(vehicle.id, e.id) })
+                EntryRow(e, vehicle, state.currency, distances[e.id], onClick = { onEditEntry(vehicle.id, e.id) })
                 if (i < recent.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
         }
@@ -342,7 +350,7 @@ private fun SummaryCard(
         .sumOf { it.amount }
     val last = entries.firstOrNull()
     val lastOdo = last?.odometer ?: vehicle.startOdometer
-    val summaryLine = stringResource(R.string.main_summary_line, stringResource(vehicle.type.labelRes), stringResource(vehicle.fuelType.labelRes), Fmt.km(lastOdo))
+    val summaryLine = stringResource(R.string.main_summary_line, stringResource(vehicle.type.labelRes), fuelLabel(vehicle.fuelType, vehicle.secondFuel), Fmt.km(lastOdo))
 
     Card(
         onClick = { onDashboard(vehicle.id) },
@@ -364,10 +372,10 @@ private fun SummaryCard(
                 IconButton(onClick = { onEdit(vehicle.id) }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.main_edit_vehicle)) }
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.main_avg_mileage), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(if (stats?.dual != null) R.string.dual_avg_mileage else R.string.main_avg_mileage), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stats?.average?.let { Fmt.kmpl(it) } ?: "—",
+                    stats?.average?.let { Fmt.mileage(it, stats.fuel) } ?: "—",
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -376,7 +384,8 @@ private fun SummaryCard(
             }
             if (stats?.average == null) {
                 Text(
-                    pluralStringResource(R.plurals.main_shows_after, MileageEngine.MIN_ENTRIES, MileageEngine.MIN_ENTRIES),
+                    if (stats?.dual != null) stringResource(R.string.dual_shows_after)
+                    else pluralStringResource(R.plurals.main_shows_after, MileageEngine.MIN_ENTRIES, MileageEngine.MIN_ENTRIES),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -387,14 +396,14 @@ private fun SummaryCard(
                 Stat(stringResource(R.string.main_fuel_this_month), Fmt.money(currency, monthSpend), Modifier.weight(1f))
             }
             val nr = stats?.nextRefuel
-            if (nr != null && last != null) {
+            if (nr != null) {
                 Spacer(Modifier.height(12.dp))
                 Stat(
-                    stringResource(if (nr.untilLight) R.string.main_light_expected else R.string.main_plan_refuel),
+                    stringResource(if (nr.untilLight) R.string.main_light_expected else if (stats.fuel == FuelType.CNG) R.string.dual_plan_cng else R.string.main_plan_refuel),
                     Fmt.kmWhole(nr.atOdometer),
                 )
                 Text(
-                    nextRefuelDetail(nr, last, currency),
+                    nextRefuelDetail(nr, stats.fuel, currency),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

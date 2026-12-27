@@ -39,7 +39,7 @@ import app.fuellog.ui.theme.vehicleColor
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onSync: () -> Unit = {}) {
+fun SettingsScreen(onBack: () -> Unit, onSync: () -> Unit = {}, onImport: () -> Unit = {}) {
     val repository = repo()
     val prefs = repository.prefs
     val savedName by prefs.deviceName.collectAsStateWithLifecycle()
@@ -107,7 +107,7 @@ fun SettingsScreen(onBack: () -> Unit, onSync: () -> Unit = {}) {
                     }
                 }
 
-                DataSection(onSync = onSync) { Section(it) }
+                DataSection(onSync = onSync, onImport = onImport) { Section(it) }
 
                 Section(stringResource(R.string.settings_section_about))
                 Text(

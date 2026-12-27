@@ -79,6 +79,24 @@ class MileageTest {
         assertEquals(1500.0, st.totalSpent, 1e-9)
     }
 
+    @Test fun missedRefuelEndsAnExactStretch() {
+        val list = listOf(
+            e(1, 1000.0, 20.0, full = true), e(2, 1400.0, 20.0, full = true),
+            e(3, 2200.0, 20.0, full = true).copy(missedBefore = true), e(4, 2600.0, 20.0, full = true),
+        )
+        assertEquals(listOf(20.0, 20.0), MileageEngine.exactSegments(list).map { it.kmpl })
+        val st = MileageEngine.stats(list, null, null)
+        assertEquals(20.0, st.average!!, 1e-9)
+        assertEquals(1600.0, st.distance, 1e-9) // still driven
+        assertEquals(5.0, st.fuelCostPerKm!!, 1e-9)
+        assertEquals(400.0, st.avgKmBetween!!, 1e-9)
+    }
+
+    @Test fun missedRefuelIsLeftOutOfEstimates() {
+        val list = listOf(e(1, 1000.0, 5.0), e(2, 1200.0, 5.0), e(3, 2000.0, 5.0).copy(missedBefore = true), e(4, 2200.0, 5.0))
+        assertEquals(40.0, MileageEngine.estimate(list)!!, 1e-9)
+    }
+
     @Test fun nextRefuelAfterFixedAmount() {
         val nr = MileageEngine.nextRefuel(e(1, 5000.0, 4.0, light = true), 50.0, 5.3, 1.0)
         assertEquals(200.0, nr.rangeKm, 1e-9)

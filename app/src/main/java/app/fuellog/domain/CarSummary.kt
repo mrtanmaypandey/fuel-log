@@ -2,6 +2,7 @@ package app.fuellog.domain
 
 import app.fuellog.data.Expense
 import app.fuellog.data.FuelEntry
+import app.fuellog.data.FuelType
 import app.fuellog.data.Reminder
 import app.fuellog.data.Vehicle
 import app.fuellog.data.VehicleDocument
@@ -13,7 +14,7 @@ import java.time.ZoneId
 
 /**
  * What the car's home screen shows. Petrol and distances are as they stood at [odometer], read at [asOf];
- * the home screen subtracts whatever has been driven since.
+ * the home screen subtracts whatever has been driven since. For a petrol + CNG car the fuel is CNG, in kg.
  */
 data class CarSummary(
     val vehicleName: String,
@@ -30,6 +31,8 @@ data class CarSummary(
     val monthTotal: Double,
     val service: Service?,
     val document: Document?,
+    /** "L", or "kg" when the fuel figures are about CNG. */
+    val fuelUnit: String = "L",
 ) {
     data class Service(val title: String, val kmLeft: Double?, val dueDate: Long?, val status: DueStatus)
     data class Document(val title: String, val expiry: Long, val daysLeft: Long, val status: DueStatus)
@@ -48,6 +51,7 @@ data class CarSummary(
             var level = 0.0
             var known = false
             s.forEachIndexed { i, e ->
+                if (e.missedBefore) { level = 0.0; known = false }
                 val burned = if (i > 0 && kmpl != null) (e.odometer - s[i - 1].odometer).coerceAtLeast(0.0) / kmpl else level
                 level = (level - burned).coerceAtLeast(0.0) + e.litres
                 if (e.isFuelLightOn) { level = (reserve ?: 0.0) + e.litres; known = true }
@@ -62,15 +66,20 @@ data class CarSummary(
             documents: List<VehicleDocument>, now: Long, zone: ZoneId = ZoneId.systemDefault(),
         ): CarSummary {
             val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-            val kmpl = MileageEngine.stats(entries, v.tankCapacityL, v.reserveL).average
-            val last = entries.maxWithOrNull(compareBy({ it.dateTime }, { it.odometer }))
+            val stats = MileageEngine.stats(v, entries)
+            val onCng = stats.dual != null
+            val fills = if (onCng) entries.filter { it.fuelFor(v) == FuelType.CNG } else entries
+            // Without a cylinder size, the biggest fill so far is close to it.
+            val capacity = if (onCng) v.cngCapacityKg ?: fills.maxOf { it.litres } else v.tankCapacityL
+            val kmpl = stats.average
+            val last = fills.maxWithOrNull(compareBy({ it.dateTime }, { it.odometer }))
 
             val readings = entries.map { it.odometer to it.dateTime } +
                 expenses.mapNotNull { x -> x.odometer?.let { it to x.date } }
             val reading = readings.maxWithOrNull(compareBy({ it.first }, { it.second }))?.takeIf { it.first >= v.startOdometer }
             val odometer = reading?.first ?: v.startOdometer
 
-            val tank = tankAfterLastFill(entries, kmpl, v.tankCapacityL, v.reserveL)
+            val tank = tankAfterLastFill(fills, kmpl, capacity, if (onCng) null else v.reserveL)
             val litres = tank?.let { (l, _) ->
                 val since = (odometer - last!!.odometer).coerceAtLeast(0.0)
                 if (since == 0.0) l else kmpl?.let { (l - since / it).coerceAtLeast(0.0) }
@@ -89,12 +98,13 @@ data class CarSummary(
                 odometer = odometer,
                 litresLeft = litres,
                 litresKnown = tank?.second ?: false,
-                tankLitres = v.tankCapacityL,
+                tankLitres = capacity,
                 kmpl = kmpl,
                 rangeKm = if (litres != null && kmpl != null) litres * kmpl else null,
-                lastFill = last?.dateTime,
+                lastFill = entries.maxOfOrNull { it.dateTime },
                 monthFuel = fuel,
                 monthTotal = fuel + expenses.filter { thisMonth(it.date) }.sumOf { it.amount },
+                fuelUnit = stats.fuel.unit,
                 service = service?.let { (r, s) ->
                     Service(r.title, s.kmLeft, s.dueDate?.atStartOfDay(zone)?.toInstant()?.toEpochMilli(), s.status)
                 },

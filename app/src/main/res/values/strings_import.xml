@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_section">Move from another app</string>
+    <string name="import_section_hint">Bring your old refuels and costs with you. Nothing leaves this device.</string>
+    <string name="import_from_fuelio">Import from Fuelio</string>
+    <string name="import_home_link">Coming from Fuelio? Import your data</string>
+
+    <string name="import_step1">Export from Fuelio</string>
+    <string name="import_step1_detail">In Fuelio, export your vehicle as a CSV file and save it on this device. It\'s free.</string>
+    <string name="import_step2">Choose that file here</string>
+    <string name="import_step2_detail">Each file holds one vehicle. Have more? Import them one at a time.</string>
+    <string name="import_step3">Check it, then import</string>
+    <string name="import_step3_detail">You\'ll see what was found before anything is added.</string>
+    <string name="import_across">What comes across</string>
+    <string name="import_across_yes">Refuels, full-tank marks, pumps, notes and costs.</string>
+    <string name="import_across_no">Trips, map locations, photos, income and reminders don\'t.</string>
+    <string name="import_choose">Choose CSV file</string>
+    <string name="import_reading">Reading the file…</string>
+    <string name="import_saving">Importing…</string>
+
+    <string name="import_wrong_title">This isn\'t a Fuelio file</string>
+    <string name="import_wrong_detail">“%1$s” has no Fuelio vehicle or refuels in it. Nothing was added.</string>
+    <string name="import_open_title">Couldn\'t open the file</string>
+    <string name="import_open_detail">“%1$s” couldn\'t be read. Nothing was added.</string>
+    <string name="import_failed_title">The import didn\'t finish</string>
+    <string name="import_failed_detail">Something went wrong while saving. Nothing was added.</string>
+    <string name="import_try">Try this</string>
+    <string name="import_try_csv">Pick the CSV file you exported from Fuelio. It\'s often in Downloads.</string>
+    <string name="import_try_zip">Is it a ZIP? Open it first and choose the CSV inside.</string>
+    <string name="import_choose_other">Choose another file</string>
+
+    <string name="import_check_title">Check your data</string>
+    <string name="import_refuels">refuels</string>
+    <string name="import_costs">costs</string>
+    <string name="import_period">%1$s to %2$s</string>
+    <string name="import_last_odometer">Last odometer %1$s</string>
+    <string name="import_know">Good to know</string>
+    <plurals name="import_warn_price">
+        <item quantity="one">%1$d refuel has no price. It\'ll be left out, and you can add it by hand.</item>
+        <item quantity="other">%1$d refuels have no price. They\'ll be left out, and you can add them by hand.</item>
+    </plurals>
+    <plurals name="import_warn_unreadable">
+        <item quantity="one">%1$d refuel has no readable date, odometer or litres. It\'ll be left out.</item>
+        <item quantity="other">%1$d refuels have no readable date, odometer or litres. They\'ll be left out.</item>
+    </plurals>
+    <plurals name="import_warn_missed">
+        <item quantity="one">%1$d refuel is marked “missed” in Fuelio. Mileage across that gap won\'t be counted.</item>
+        <item quantity="other">%1$d refuels are marked “missed” in Fuelio. Mileage across those gaps won\'t be counted.</item>
+    </plurals>
+    <plurals name="import_warn_second">
+        <item quantity="one">%1$d refuel is for a second fuel that can\'t be kept with this vehicle, so it\'ll be left out and mileage may read too high.</item>
+        <item quantity="other">%1$d refuels are for a second fuel that can\'t be kept with this vehicle, so they\'ll be left out and mileage may read too high.</item>
+    </plurals>
+    <string name="import_warn_fuel">The file has no fuel type that Fuel Log knows, so this vehicle will be saved as petrol.</string>
+    <plurals name="import_warn_here">
+        <item quantity="one">%1$d record is already here and will be skipped.</item>
+        <item quantity="other">%1$d records are already here and will be skipped.</item>
+    </plurals>
+    <string name="import_look_right">Do these look right?</string>
+    <string name="import_where">Where should it go?</string>
+    <string name="import_new_vehicle">New vehicle</string>
+    <string name="import_add_to">Add to %1$s</string>
+    <string name="import_new_hint">Adds “%1$s” beside the vehicles you have.</string>
+    <string name="import_old_hint">Refuels already in %1$s are skipped, so nothing doubles up.</string>
+    <string name="import_costs_too">Import costs too</string>
+    <plurals name="import_category">
+        <item quantity="one">Fuel Log has no “%2$s” (%1$d cost). Put it under:</item>
+        <item quantity="other">Fuel Log has no “%2$s” (%1$d costs). Put them under:</item>
+    </plurals>
+    <string name="import_category_hint">The old name is kept in each cost\'s note.</string>
+    <plurals name="import_count_costs">
+        <item quantity="one">%1$d cost</item>
+        <item quantity="other">%1$d costs</item>
+    </plurals>
+    <string name="import_both">%1$s and %2$s</string>
+    <string name="import_button">Import %1$s</string>
+    <string name="import_nothing">Nothing new to import</string>
+
+    <string name="import_done_new">%1$s is ready</string>
+    <string name="import_done_old">Added to %1$s</string>
+    <string name="import_done_detail">Imported %1$s.</string>
+    <string name="import_average">Average mileage</string>
+    <string name="import_average_exact">Measured between your full tanks</string>
+    <string name="import_average_estimate">Estimated from your refuels</string>
+    <string name="import_average_all">Measured across all refuels in this vehicle</string>
+    <string name="import_tip">No need to fill up any more</string>
+    <string name="import_tip_detail">From now on, just tick “Fuel light was on” when it is. Fuel Log measures your mileage from that.</string>
+    <string name="import_open_vehicle">Open %1$s</string>
+    <string name="import_undo">Undo this import</string>
+    <string name="import_undo_title">Undo this import?</string>
+    <string name="import_undo_detail">Everything it added is removed. What you had before stays.</string>
+    <string name="import_undo_confirm">Undo import</string>
+</resources>

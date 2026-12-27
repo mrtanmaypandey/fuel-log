@@ -2,6 +2,8 @@ Fuel Log works out your real mileage even if you never fill the tank. Pay a fixe
 
 • Exact mileage without filling up: tick "Fuel light was on" when it is, and Fuel Log measures the fuel used between two such refuels
 • Litres worked out from the amount and the price per litre
+• Petrol + CNG cars: log both fuels, with CNG mileage in km/kg and one cost per km
+• Import your old refuels and costs from Fuelio
 • Charts for mileage, monthly spending, distance and fuel prices
 • Several vehicles, compared side by side
 • Service reminders by distance or time, and alerts before insurance and other documents expire
@@ -13,4 +15,4 @@ Fuel Log works out your real mileage even if you never fill the tank. Pay a fixe
 
 <b>Privacy:</b> no ads, accounts or tracking. Everything stays on your device unless you sync, share or export it. Network access is used only to sync with your own other device.
 
-Distances are in km and fuel in litres. Fuel Log works by itself. If your car has an Android display, the separate Car Home app can show your fuel left and mileage on its home screen.
+Distances are in km and fuel in litres, or kg for CNG. Fuel Log works by itself. If your car has an Android display, the separate Car Home app can show your fuel left and mileage on its home screen.

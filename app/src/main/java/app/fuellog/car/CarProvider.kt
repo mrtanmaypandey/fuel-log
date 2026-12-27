@@ -13,7 +13,7 @@ import kotlinx.coroutines.runBlocking
 /**
  * Read-only figures for the car's home screen: content://fuellog.mileage.car/summary, one row, or none before a vehicle is added.
  * Guarded by fuellog.mileage.permission.READ_CAR, which only apps signed with the same key can hold.
- * Times are epoch millis, distances km, volumes litres. Unknown values are null.
+ * Times are epoch millis, distances km, volumes in fuel_unit: litres, or kg for CNG. Unknown values are null.
  */
 class CarProvider : ContentProvider() {
     override fun onCreate() = true
@@ -36,6 +36,7 @@ class CarProvider : ContentProvider() {
                     s.monthFuel, s.monthTotal,
                     s.service?.title, s.service?.kmLeft, s.service?.dueDate, s.service?.status?.name,
                     s.document?.title, s.document?.expiry, s.document?.daysLeft, s.document?.status?.name,
+                    s.fuelUnit,
                 )
             )
             out
@@ -54,6 +55,7 @@ class CarProvider : ContentProvider() {
             "month_fuel", "month_total",
             "service_title", "service_km_left", "service_due", "service_status",
             "doc_title", "doc_expiry", "doc_days_left", "doc_status",
+            "fuel_unit",
         )
     }
 }

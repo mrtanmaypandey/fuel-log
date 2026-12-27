@@ -3,6 +3,8 @@ package app.fuellog.domain
 import androidx.annotation.StringRes
 import app.fuellog.R
 import app.fuellog.data.FuelEntry
+import app.fuellog.data.FuelType
+import app.fuellog.data.Vehicle
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -28,6 +30,8 @@ data class NextRefuel(
     val atOdometer: Double,
     /** True when the estimate is for the fuel light coming on rather than an empty tank. */
     val untilLight: Boolean,
+    /** The refuel this follows from. */
+    val after: FuelEntry,
 )
 
 data class VehicleStats(
@@ -50,6 +54,21 @@ data class VehicleStats(
     val exactSegments: List<MileageSegment>,
     val estimatePoints: List<MileagePoint>,
     val nextRefuel: NextRefuel?,
+    /** The fuel that the mileage figures and [nextRefuel] are about. */
+    val fuel: FuelType = FuelType.PETROL,
+    /** Set for a petrol + CNG vehicle with CNG refuels: the mileage is then CNG's, and always an estimate. */
+    val dual: DualStats? = null,
+)
+
+data class DualStats(
+    val cngKg: Double, val petrolLitres: Double,
+    val cngSpent: Double, val petrolSpent: Double,
+    /** Money per km driven on either fuel, so the two add up to the vehicle's fuel cost per km. */
+    val cngCostPerKm: Double?, val petrolCostPerKm: Double?,
+    /** Measured on petrol alone, from refuels before the first CNG one. */
+    val petrolMileage: Double?,
+    /** False until two petrol refuels show how much petrol is used; CNG mileage reads high until then. */
+    val petrolCounted: Boolean,
 )
 
 data class MonthTotals(val month: YearMonth, val spent: Double, val litres: Double, val km: Double)
@@ -58,6 +77,12 @@ object MileageEngine {
     const val DEFAULT_WINDOW = 6
     /** Fewer refuels than this and the estimate is too noisy to show. */
     const val MIN_ENTRIES = 3
+
+    /**
+     * How many times further a kg of CNG takes a car than a litre of petrol. Makers' own figures for cars sold
+     * both ways give 1.32 to 1.4. It only sizes the small petrol share, so CNG mileage barely depends on it.
+     */
+    const val CNG_PER_PETROL = 1.35
 
     private val order = compareBy<FuelEntry>({ it.dateTime }, { it.odometer })
 
@@ -74,6 +99,7 @@ object MileageEngine {
         var lightStart = -1
         var fullStart = -1
         s.forEachIndexed { i, e ->
+            if (e.missedBefore) { lightStart = -1; fullStart = -1 } // unknown fuel in between: start over from here
             if (e.isFuelLightOn) {
                 if (lightStart >= 0) {
                     val litres = (lightStart until i).sumOf { s[it].litres }
@@ -100,13 +126,18 @@ object MileageEngine {
      * Estimated mileage without reference refuels: over a window of refuels, the fuel added
      * by all but the last one was burned covering the distance from the first to the last.
      * Tank-level differences at the window's ends are the error, and they shrink as the window grows.
+     * The stretch before a refuel with a missed one ahead of it is left out, distance and fuel both.
      */
     fun estimate(window: List<FuelEntry>): Double? {
         if (window.size < MIN_ENTRIES) return null
-        val distance = window.last().odometer - window.first().odometer
-        val litres = window.dropLast(1).sumOf { it.litres }
+        val known = knownStretches(window)
+        val distance = known.sumOf { (a, b) -> b.odometer - a.odometer }
+        val litres = known.sumOf { (a, _) -> a.litres }
         return if (distance > 0 && litres > 0) distance / litres else null
     }
+
+    /** Neighbouring refuels with nothing missed in between. */
+    private fun knownStretches(sorted: List<FuelEntry>) = sorted.zipWithNext().filter { (_, b) -> !b.missedBefore }
 
     fun rollingPoints(entries: List<FuelEntry>, window: Int = DEFAULT_WINDOW): List<MileagePoint> {
         val s = entries.sortedWith(order)
@@ -116,7 +147,48 @@ object MileageEngine {
         }
     }
 
+    /** Figures for a vehicle, whichever fuels it takes. */
+    fun stats(v: Vehicle, entries: List<FuelEntry>, from: Long? = null): VehicleStats {
+        if (!v.isDual) return stats(entries, v.tankCapacityL, v.reserveL, from).copy(fuel = v.fuelType)
+        val (cng, petrol) = entries.sortedWith(order).partition { it.fuelFor(v) == FuelType.CNG }
+        if (cng.isEmpty()) return stats(petrol, v.tankCapacityL, v.reserveL, from).copy(fuel = FuelType.PETROL)
+
+        // Both fuels move the same odometer. Between two CNG fills the car also burned some petrol (cold starts, an
+        // empty cylinder), so distance per kg alone reads high. How much petrol goes into a km is known from the
+        // petrol refuels since CNG began; the distance that petrol covered is taken off.
+        val petrolOnly = petrol.filter { it.dateTime < cng.first().dateTime }
+        val petrolSince = petrol - petrolOnly.toSet()
+        val petrolMileage = stats(petrolOnly, v.tankCapacityL, v.reserveL).average
+        val known = knownStretches(petrolSince)
+        val knownKm = known.sumOf { (a, b) -> b.odometer - a.odometer }
+        val petrolPerKm = if (knownKm > 0) known.sumOf { (a, _) -> a.litres } / knownKm else 0.0
+        val raw = stats(cng, v.cngCapacityKg, null).average ?: 0.0
+        val share = petrolMileage?.let { 1 - petrolPerKm * it }?.takeIf { it > 0.05 } ?: (1 / (1 + raw * petrolPerKm / CNG_PER_PETROL))
+
+        val c = stats(cng, v.cngCapacityKg, null, from)
+        val petrolCost = stats(petrolSince, null, null, from).fuelCostPerKm ?: stats(petrolSince, null, null).fuelCostPerKm
+        val measured = c.exactSegments.map { MileagePoint(it.endTime, it.kmpl) }
+        val cngIn = cng.filter { from == null || it.dateTime >= from }
+        val petrolIn = petrol.filter { from == null || it.dateTime >= from }
+        return stats(entries, null, null, from).copy(
+            average = c.average?.times(share), averageExact = false, exactCount = 0,
+            latest = c.latest?.times(share), latestExact = false,
+            best = c.best?.times(share), worst = c.worst?.times(share),
+            fuelCostPerKm = c.fuelCostPerKm?.plus(petrolCost ?: 0.0),
+            exactSegments = emptyList(),
+            estimatePoints = (if (measured.size >= 2) measured else c.estimatePoints).map { it.copy(kmpl = it.kmpl * share) },
+            // Not reduced: the next CNG fill comes after the distance driven on both.
+            nextRefuel = c.nextRefuel,
+            fuel = FuelType.CNG,
+            dual = DualStats(
+                cngIn.sumOf { it.litres }, petrolIn.sumOf { it.litres }, cngIn.sumOf { it.amount }, petrolIn.sumOf { it.amount },
+                c.fuelCostPerKm, petrolCost, petrolMileage, petrolCounted = petrolPerKm > 0,
+            ),
+        )
+    }
+
     /**
+     * For refuels of one fuel.
      * @param from only refuels at or after this time count; null for all time.
      * The refuel just before [from] is used as the starting odometer so the first gap is counted.
      */
@@ -150,8 +222,10 @@ object MileageEngine {
 
         val distance = if (withContext.size >= 2) withContext.last().odometer - withContext.first().odometer else 0.0
         // The last refuel's fuel hasn't been burned yet, so it isn't part of the cost of the distance so far.
-        val burnedCost = withContext.dropLast(1).sumOf { it.amount }
-        val gaps = withContext.zipWithNext { a, b -> b.odometer - a.odometer }.filter { it > 0 }
+        val known = knownStretches(withContext)
+        val burnedCost = known.sumOf { (a, _) -> a.amount }
+        val knownDistance = known.sumOf { (a, b) -> b.odometer - a.odometer }
+        val gaps = known.map { (a, b) -> b.odometer - a.odometer }.filter { it > 0 }
 
         // Next refuel always uses the all-time figure: it's about the vehicle, not the chosen range.
         val overall = exactSegments(all).takeIf { it.isNotEmpty() }?.let { s -> s.sumOf { it.distance } / s.sumOf { it.litres } }
@@ -169,7 +243,7 @@ object MileageEngine {
             latestExact = lastExact != null,
             best = bestWorst.maxOrNull(),
             worst = bestWorst.minOrNull(),
-            fuelCostPerKm = if (distance > 0 && burnedCost > 0) burnedCost / distance else null,
+            fuelCostPerKm = if (knownDistance > 0 && burnedCost > 0) burnedCost / knownDistance else null,
             avgKmBetween = gaps.takeIf { it.isNotEmpty() }?.average(),
             avgAmount = inRange.takeIf { it.isNotEmpty() }?.map { it.amount }?.average(),
             lastEntryTime = last?.dateTime,
@@ -185,7 +259,7 @@ object MileageEngine {
             else -> last.litres to last.isFuelLightOn
         }
         val range = litres * kmpl
-        return NextRefuel(range, last.odometer + range, untilLight)
+        return NextRefuel(range, last.odometer + range, untilLight, last)
     }
 
     /** Totals per calendar month, with empty months filled in. Distance goes to the month of the later refuel. */

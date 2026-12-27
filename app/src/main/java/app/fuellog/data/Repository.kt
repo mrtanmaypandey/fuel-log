@@ -97,6 +97,12 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
         return stamped
     }
 
+    /** Writes down which fuel the vehicle's refuels so far were, before it becomes a two-fuel vehicle with another main fuel. */
+    suspend fun markFuel(vehicleId: String, fuel: FuelType) {
+        val now = System.currentTimeMillis()
+        db.fuel().upsertAll(db.fuel().listForVehicle(vehicleId).filter { it.fuel == null }.map { it.copy(fuel = fuel, updatedAt = now) })
+    }
+
     suspend fun setArchived(v: Vehicle, archived: Boolean) {
         saveVehicle(v.copy(archived = archived))
     }
@@ -256,7 +262,88 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
         prefs.selectedVehicleId = null
         onDataChanged()
     }
+
+    // ---- Import from another app ----
+
+    /**
+     * Adds [refuels] and [costs] to the vehicle [intoId], or to a new one made from [file] when it is null.
+     * All or nothing. Afterwards that vehicle is the selected one.
+     */
+    suspend fun importFuelio(
+        file: FuelioFile, intoId: String?, refuels: List<FuelioRefuel>, costs: List<FuelioCost>, categoryOf: (FuelioCost) -> ExpenseCategory,
+    ): ImportDone {
+        val now = System.currentTimeMillis()
+        val me = prefs.deviceId
+        val name = prefs.deviceName.value
+        val previousSelection = prefs.selectedVehicleId
+        val done = db.withTransaction {
+            val lowest = (refuels.map { it.odometer } + costs.mapNotNull { it.odometer }).minOrNull()
+            val before = intoId?.let { db.vehicles().get(it) ?: error("The vehicle is gone") }
+            val vehicle = when {
+                before == null -> Vehicle(
+                    id = UUID.randomUUID().toString(), name = file.vehicleName, type = VehicleType.CAR, fuelType = file.fuelType,
+                    tankCapacityL = file.tankCapacityL, reserveL = null, startOdometer = lowest ?: 0.0,
+                    colorIndex = db.vehicles().listAll().size % 8, createdAt = now, updatedAt = now, deviceId = me,
+                    secondFuel = file.secondFuel, cngCapacityKg = file.cngCapacityKg,
+                )
+                else -> {
+                    // Older refuels than this vehicle started with: it now starts at the oldest of them.
+                    val start = minOf(lowest ?: before.startOdometer, before.startOdometer)
+                    val second = before.secondFuel ?: file.secondFuel.takeIf { before.fuelType == FuelType.PETROL }
+                    val changed = before.copy(startOdometer = start, secondFuel = second, cngCapacityKg = before.cngCapacityKg ?: file.cngCapacityKg.takeIf { second != null })
+                    if (changed == before) before else changed.copy(updatedAt = now, deviceId = me)
+                }
+            }
+            if (vehicle != before) db.vehicles().upsert(vehicle)
+            val entries = refuels.map {
+                FuelEntry(
+                    id = UUID.randomUUID().toString(), vehicleId = vehicle.id, dateTime = it.dateTime, odometer = it.odometer,
+                    amount = it.amount, pricePerUnit = it.pricePerUnit, litres = it.litres, isTankFull = it.isTankFull,
+                    isFuelLightOn = false, station = it.station, note = it.note, enteredByDeviceId = me, enteredByName = name,
+                    createdAt = now, updatedAt = now, missedBefore = it.missedBefore,
+                    fuel = if (vehicle.isDual) it.fuel else null,
+                )
+            }
+            val expenses = costs.map {
+                val category = categoryOf(it)
+                Expense(
+                    id = UUID.randomUUID().toString(), vehicleId = vehicle.id, date = it.date, category = category, amount = it.amount,
+                    odometer = it.odometer, note = Fuelio.note(it, category), enteredByDeviceId = me, enteredByName = name,
+                    createdAt = now, updatedAt = now,
+                )
+            }
+            db.fuel().upsertAll(entries)
+            db.expenses().upsertAll(expenses)
+            ImportDone(vehicle, before, entries.map { it.id }, expenses.map { it.id }, previousSelection)
+        }
+        prefs.selectedVehicleId = done.vehicle.id
+        onDataChanged()
+        return done
+    }
+
+    /** Takes an import back. Rows are soft-deleted, like any deletion, so a synced phone drops them too. */
+    suspend fun undoImport(done: ImportDone) {
+        val now = System.currentTimeMillis()
+        db.withTransaction {
+            db.fuel().upsertAll(done.refuelIds.mapNotNull { db.fuel().get(it) }.map { it.copy(deletedAt = now, updatedAt = now) })
+            db.expenses().upsertAll(done.expenseIds.mapNotNull { db.expenses().get(it) }.map { it.copy(deletedAt = now, updatedAt = now) })
+            val v = db.vehicles().get(done.vehicle.id)
+            if (v != null && done.before == null) db.vehicles().upsert(v.copy(deletedAt = now, updatedAt = now))
+            else if (v != null) {
+                val b = done.before!!
+                val back = v.copy(startOdometer = b.startOdometer, secondFuel = b.secondFuel, cngCapacityKg = b.cngCapacityKg)
+                if (back != v) db.vehicles().upsert(back.copy(updatedAt = now))
+            }
+        }
+        prefs.selectedVehicleId = done.previousSelection
+        onDataChanged()
+    }
 }
+
+/** What an import added, so it can be undone. [before] is the vehicle as it was, or null when the import made it. */
+data class ImportDone(
+    val vehicle: Vehicle, val before: Vehicle?, val refuelIds: List<String>, val expenseIds: List<String>, val previousSelection: String?,
+)
 
 data class MergeReport(val vehicles: MergeCount, val refuels: MergeCount, val expenses: MergeCount, val reminders: MergeCount) {
     val changed get() = vehicles.changed + refuels.changed + expenses.changed + reminders.changed

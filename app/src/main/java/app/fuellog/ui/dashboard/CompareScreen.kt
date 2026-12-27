@@ -36,6 +36,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.fuellog.data.FuelType
 import app.fuellog.data.Repository
 import app.fuellog.data.Vehicle
 import app.fuellog.domain.MileageEngine
@@ -77,7 +78,7 @@ class CompareViewModel(repo: Repository) : ViewModel() {
             // Months covered, at least one so a new vehicle isn't divided by zero.
             val months = (ChronoUnit.DAYS.between(java.time.Instant.ofEpochMilli(start), java.time.Instant.ofEpochMilli(now)) / 30.44)
                 .coerceAtLeast(1.0)
-            CompareRow(v, MileageEngine.stats(list, v.tankCapacityL, v.reserveL, from), months)
+            CompareRow(v, MileageEngine.stats(v, list, from), months)
         }
         CompareState(true, r, rows, currency)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CompareState())
@@ -98,19 +99,20 @@ fun CompareScreen(onBack: () -> Unit) {
             LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
                 item { RangeChips(s.range, vm::setRange) }
                 item {
-                    Metric(stringResource(R.string.dash_metric_mileage), stringResource(R.string.dash_higher_better), s.rows, { it.stats.average }, { Fmt.kmpl(it) },
+                    Metric(stringResource(R.string.dash_metric_mileage), stringResource(if (s.rows.map { it.stats.fuel == FuelType.CNG }.distinct().size > 1) R.string.dual_compare_units else R.string.dash_higher_better),
+                        s.rows, { it.stats.average }, { r, x -> Fmt.mileage(x, r.stats.fuel) },
                         estimated = { r -> r.stats.average != null && !r.stats.averageExact })
                 }
-                item { Metric(stringResource(R.string.dash_stat_fuel_cost_km), stringResource(R.string.dash_lower_better), s.rows, { it.stats.fuelCostPerKm }, { Fmt.perKm(c, it) }) }
+                item { Metric(stringResource(R.string.dash_stat_fuel_cost_km), stringResource(R.string.dash_lower_better), s.rows, { it.stats.fuelCostPerKm }, { _, x -> Fmt.perKm(c, x) }) }
                 item {
                     Metric(stringResource(R.string.dash_fuel_spend_month), stringResource(R.string.dash_avg_over_period), s.rows,
-                        { r -> r.stats.totalSpent.takeIf { r.stats.entryCount > 0 }?.div(r.months) }, { Fmt.moneyWhole(c, it) })
+                        { r -> r.stats.totalSpent.takeIf { r.stats.entryCount > 0 }?.div(r.months) }, { _, x -> Fmt.moneyWhole(c, x) })
                 }
                 item {
                     Metric(stringResource(R.string.dash_distance_title), stringResource(R.string.dash_avg_over_period), s.rows,
-                        { r -> r.stats.distance.takeIf { it > 0 }?.div(r.months) }, { Fmt.kmWhole(it) })
+                        { r -> r.stats.distance.takeIf { it > 0 }?.div(r.months) }, { _, x -> Fmt.kmWhole(x) })
                 }
-                item { Metric(stringResource(R.string.dash_total_fuel_spend), null, s.rows, { r -> r.stats.totalSpent.takeIf { r.stats.entryCount > 0 } }, { Fmt.moneyWhole(c, it) }) }
+                item { Metric(stringResource(R.string.dash_total_fuel_spend), null, s.rows, { r -> r.stats.totalSpent.takeIf { r.stats.entryCount > 0 } }, { _, x -> Fmt.moneyWhole(c, x) }) }
             }
         }
     }
@@ -123,7 +125,7 @@ private fun Metric(
     subtitle: String?,
     rows: List<CompareRow>,
     value: (CompareRow) -> Double?,
-    format: (Double) -> String,
+    format: (CompareRow, Double) -> String,
     estimated: (CompareRow) -> Boolean = { false },
 ) {
     val values = rows.map(value)
@@ -139,7 +141,7 @@ private fun Metric(
             }
             rows.forEachIndexed { i, r ->
                 val v = values[i]
-                val label = v?.let { if (estimated(r)) stringResource(R.string.dash_val_est, format(it)) else format(it) } ?: stringResource(R.string.dash_no_data)
+                val label = v?.let { if (estimated(r)) stringResource(R.string.dash_val_est, format(r, it)) else format(r, it) } ?: stringResource(R.string.dash_no_data)
                 val rowDesc = stringResource(R.string.dash_compare_row_desc, r.vehicle.name, label)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
