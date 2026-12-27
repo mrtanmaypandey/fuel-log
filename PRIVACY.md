@@ -1,11 +1,11 @@
 # Privacy policy: Fuel Log
 
-Fuel Log has no accounts, ads, analytics or crash reporting. The developer receives no data from it.
+Fuel Log has no accounts, ads, analytics or crash reporting. I receive no data from it.
 
-- Vehicles, refuels, expenses, reminders and documents are stored only on your device. They leave it only when you sync with a device you paired (directly over your own Wi-Fi or hotspot, encrypted), or share or export a file.
+- Fuel Log stores vehicles, refuels, expenses, reminders and documents only on your device. They leave it only when you sync with a device you paired (directly over your own Wi-Fi or hotspot, encrypted), or share or export a file.
 - If your device's own Android backup is on, Android may back up app data to your account.
 - Car Home can read a summary (fuel left, consumption, costs and due dates). No other developer's app can.
-- Notifications are used for service and expiry reminders.
+- Fuel Log uses notifications for service and expiry reminders.
 
 ## Deleting your data
 

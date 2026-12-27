@@ -1,25 +1,22 @@
 # Fuel Log
 
-A free Android app that works out your real mileage, even if you never fill the tank. No ads, no accounts, no tracking, and it works offline.
+Fuel Log is a free Android app that works out your real mileage, even if you never fill the tank. It works offline and has no ads, accounts or tracking.
 
-**Website: [carhome.bytanmay.com/fuel-log](https://carhome.bytanmay.com/fuel-log)**, with how it works, step by step, and a mileage calculator to try.
+**Website: [carhome.bytanmay.com/fuel-log](https://carhome.bytanmay.com/fuel-log)** explains how it works and has a mileage calculator to try.
 
-Pay a fixed amount at the pump, type the odometer reading, the amount and the price, and Fuel Log does the rest.
+You pay a fixed amount at the pump, then type the odometer reading, the amount and the price. Fuel Log works out the litres. If the fuel light was on, tick that too. Fuel Log measures the fuel you used from one light to the next, so you get exact mileage without filling up.
 
-- Exact mileage without filling up: tick "Fuel light was on" when it is, and Fuel Log measures the fuel used between two such refuels
-- Litres worked out from the amount and the price per litre
 - Charts for mileage, monthly spending, distance and fuel prices
-- Several vehicles, compared side by side
+- More than one vehicle, with a page to compare them
 - Service reminders by distance or time, and alerts before insurance and other documents expire
-- Other costs too: service, tyres, parking and tolls, for your true cost per km
+- Service, tyres, parking and tolls, so you see the full cost per km
 - Sync with a second device directly over Wi-Fi or a hotspot, without internet
 - Backup to a file, automatic weekly backup, and CSV export
 - Petrol + CNG cars: log both fuels, with CNG mileage in km/kg and one cost per km
 - Import your old refuels and costs from Fuelio
-- Phones and car displays, wide and upright
-- English and Hindi, light and dark
+- Runs on phones and car displays, in English and Hindi
 
-Fuel Log works by itself. If your car has an Android display, **[Car Home](https://github.com/mrtanmaypandey/car-home)** is a separate home screen app that can show your fuel left, mileage and due dates.
+You can use Fuel Log on its own. If your car has an Android display, my other app **[Car Home](https://github.com/mrtanmaypandey/car-home)** can show your fuel left, mileage and due dates on its home screen.
 
 ## Video
 
@@ -36,7 +33,7 @@ You need Android 7.0 or newer. Distances are in km and fuel in litres, or kg for
 1. Download the `.apk` file from [Releases](https://github.com/mrtanmaypandey/fuel-log/releases/latest).
 2. Open it and allow installing from that source when asked.
 
-Problems or ideas? Open an [issue](https://github.com/mrtanmaypandey/fuel-log/issues).
+If you find a problem or have an idea, open an [issue](https://github.com/mrtanmaypandey/fuel-log/issues).
 
 ## Privacy
 
@@ -48,7 +45,7 @@ You need the Android SDK (platform 36) and JDK 21. `./gradlew assembleDebug` mak
 
 ## ☕ Support the Developer
 
-If you find Fuel Log helpful, consider supporting its continued development:
+Fuel Log is free. If it helps you, you can buy me a tea:
 
 [![Buy Me A Tea](https://img.shields.io/badge/Support-Buy%20Me%20A%20Tea-ffd500?style=for-the-badge&logoColor=black)](https://buymeatea.in/bytanmay)
 
