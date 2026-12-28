@@ -51,4 +51,8 @@ Fuel Log is free. If it helps you, you can buy me a tea:
 
 ## Licence
 
-[MIT](LICENSE)
+You can read this code, and use the official app for free, at work too. You can't sell Fuel Log, publish a copy of it, or make your own version from the code. The exact terms are in [LICENSE](LICENSE): PolyForm Strict 1.0.0, plus a permission to use the official app anywhere.
+
+Versions up to 1.3.0 were released under the MIT licence and stay under it.
+
+To suggest a change or report a problem, please open an [issue](https://github.com/mrtanmaypandey/fuel-log/issues).
