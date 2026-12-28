@@ -45,9 +45,11 @@ You need the Android SDK (platform 36) and JDK 21. `./gradlew assembleDebug` mak
 
 ## ☕ Support the Developer
 
-Fuel Log is free. If it helps you, you can buy me a tea:
+Fuel Log is free. If it helps you, you can donate any amount. It goes towards the Play Store and the tools I build with.
 
-[![Buy Me A Tea](https://img.shields.io/badge/Support-Buy%20Me%20A%20Tea-ffd500?style=for-the-badge&logoColor=black)](https://buymeatea.in/bytanmay)
+<a href="https://carhome.bytanmay.com/#donate"><img src="docs/button-donate.png" height="56" alt="Donate with UPI"></a>
+
+The button opens my UPI ID and its QR code on the Car Home website.
 
 ## Licence
 
