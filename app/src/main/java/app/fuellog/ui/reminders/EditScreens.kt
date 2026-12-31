@@ -1,5 +1,7 @@
 package app.fuellog.ui.reminders
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -74,7 +76,7 @@ data class ReminderForm(
     val done: Boolean = false,
 ) {
     val titleError get() = title.isBlank()
-    val kmValue get() = Fmt.parse(km)?.takeIf { it > 0 }
+    val kmValue get() = Fmt.parseDist(km)?.takeIf { it > 0 }
     val monthsValue get() = months.trim().toIntOrNull()?.takeIf { it > 0 }
     val intervalError get() = kmValue == null && monthsValue == null
     val lastOdoError get() = Fmt.parse(lastOdo) == null
@@ -91,12 +93,12 @@ class ReminderEditViewModel(private val repo: Repository, private val vehicleId:
             val r = id?.let { repo.reminder(it) }
             val odo = repo.currentOdometer(v)
             form = if (r == null) {
-                ReminderForm(loaded = true, vehicle = v, templates = Reminders.templates(v.type), lastOdo = Fmt.input(odo, 1))
+                ReminderForm(loaded = true, vehicle = v, templates = Reminders.templates(v.type), lastOdo = Fmt.inputDist(odo, 1))
             } else {
                 ReminderForm(
                     loaded = true, vehicle = v, original = r, title = r.title,
-                    km = r.intervalKm?.let { Fmt.input(it, 0) } ?: "", months = r.intervalMonths?.toString() ?: "",
-                    lastOdo = Fmt.input(r.lastDoneOdometer, 1), lastDate = r.lastDoneDate,
+                    km = r.intervalKm?.let { Fmt.inputDist(it, 0) } ?: "", months = r.intervalMonths?.toString() ?: "",
+                    lastOdo = Fmt.inputDist(r.lastDoneOdometer, 1), lastDate = r.lastDoneDate,
                 )
             }
         }
@@ -105,13 +107,13 @@ class ReminderEditViewModel(private val repo: Repository, private val vehicleId:
     fun update(f: ReminderForm) { form = f }
 
     fun apply(t: ReminderTemplate, title: String) {
-        form = form.copy(title = title, km = t.intervalKm?.let { Fmt.input(it, 0) } ?: "", months = t.intervalMonths?.toString() ?: "")
+        form = form.copy(title = title, km = t.intervalKm?.let { Fmt.inputDist(it, 0) } ?: "", months = t.intervalMonths?.toString() ?: "")
     }
 
-    fun save() {
+    fun save(): Boolean {
         val f = form
-        val v = f.vehicle ?: return
-        if (!f.valid) { form = f.copy(showErrors = true); return }
+        val v = f.vehicle ?: return false
+        if (!f.valid) { form = f.copy(showErrors = true); return false }
         val base = f.original ?: Reminder(
             id = "", vehicleId = v.id, title = "", intervalKm = null, intervalMonths = null,
             lastDoneOdometer = 0.0, lastDoneDate = 0, createdAt = 0, updatedAt = 0, deviceId = "",
@@ -120,11 +122,12 @@ class ReminderEditViewModel(private val repo: Repository, private val vehicleId:
             repo.saveReminder(
                 base.copy(
                     title = f.title.trim(), intervalKm = f.kmValue, intervalMonths = f.monthsValue,
-                    lastDoneOdometer = Fmt.parse(f.lastOdo)!!, lastDoneDate = f.lastDate,
+                    lastDoneOdometer = Fmt.parseDist(f.lastOdo)!!, lastDoneDate = f.lastDate,
                 )
             )
             form = form.copy(done = true)
         }
+        return true
     }
 
     fun delete() {
@@ -138,12 +141,13 @@ class ReminderEditViewModel(private val repo: Repository, private val vehicleId:
 fun ReminderEditScreen(vehicleId: String, reminderId: String?, onDone: () -> Unit) {
     val repository = repo()
     val vm: ReminderEditViewModel = viewModel { ReminderEditViewModel(repository, vehicleId, reminderId) }
+    val haptics = app.fuellog.ui.common.rememberHaptics()
     val f = vm.form
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(f.done) { if (f.done) onDone() }
     RequestNotificationPermission()
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = {
             BackTopBar(stringResource(if (reminderId == null) R.string.rem_edit_add_title else R.string.rem_edit_title), onDone) {
                 if (f.original != null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.rem_delete_reminder_cd)) }
@@ -152,7 +156,7 @@ fun ReminderEditScreen(vehicleId: String, reminderId: String?, onDone: () -> Uni
     ) { padding ->
         if (!f.loaded) return@Scaffold
         Centered(Modifier.padding(padding)) {
-            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (f.templates.isNotEmpty()) {
                     Text(stringResource(R.string.rem_suggestions, f.vehicle?.type?.let { stringResource(it.labelRes) }?.lowercase().orEmpty()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,6 +171,7 @@ fun ReminderEditScreen(vehicleId: String, reminderId: String?, onDone: () -> Uni
                     )
                 }
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = f.title, onValueChange = { vm.update(f.copy(title = it)) },
                     label = { Text(stringResource(R.string.rem_field_what)) }, placeholder = { Text(stringResource(R.string.rem_field_what_hint)) }, singleLine = true,
                     isError = f.showErrors && f.titleError,
@@ -174,8 +179,8 @@ fun ReminderEditScreen(vehicleId: String, reminderId: String?, onDone: () -> Uni
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(stringResource(R.string.rem_repeat_every), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NumberField(f.km, { vm.update(f.copy(km = it)) }, stringResource(R.string.rem_field_distance), Modifier.weight(1f), suffix = "km", isError = f.showErrors && f.intervalError)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    NumberField(f.km, { vm.update(f.copy(km = it)) }, stringResource(R.string.rem_field_distance), Modifier.weight(1f), suffix = app.fuellog.domain.Units.distLabel, isError = f.showErrors && f.intervalError)
                     NumberField(f.months, { vm.update(f.copy(months = it.filter(Char::isDigit))) }, stringResource(R.string.rem_field_time), Modifier.weight(1f), suffix = stringResource(R.string.rem_unit_months), isError = f.showErrors && f.intervalError)
                 }
                 Text(
@@ -184,9 +189,9 @@ fun ReminderEditScreen(vehicleId: String, reminderId: String?, onDone: () -> Uni
                     color = if (f.showErrors && f.intervalError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(stringResource(R.string.rem_last_done), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
-                NumberField(f.lastOdo, { vm.update(f.copy(lastOdo = it)) }, stringResource(R.string.rem_last_odometer), Modifier.fillMaxWidth(), suffix = "km", isError = f.showErrors && f.lastOdoError)
+                NumberField(f.lastOdo, { vm.update(f.copy(lastOdo = it)) }, stringResource(R.string.rem_last_odometer), Modifier.fillMaxWidth(), suffix = app.fuellog.domain.Units.distLabel, isError = f.showErrors && f.lastOdoError)
                 DateButton(f.lastDate, { vm.update(f.copy(lastDate = it)) }, Modifier.fillMaxWidth(), label = stringResource(R.string.rem_date_on))
-                Button(onClick = vm::save, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(stringResource(R.string.action_save)) }
+                Button(onClick = { if (vm.save()) haptics.confirm() else haptics.reject() }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(stringResource(R.string.action_save)) }
             }
         }
     }
@@ -219,7 +224,7 @@ class DocumentEditViewModel(private val repo: Repository, private val vehicleId:
 
     fun update(f: DocumentForm) { form = f }
 
-    fun save() {
+    fun save(): Boolean {
         val f = form
         val base = f.original ?: VehicleDocument(
             id = "", vehicleId = vehicleId, type = f.type, customName = null, expiryDate = 0, note = null,
@@ -234,6 +239,7 @@ class DocumentEditViewModel(private val repo: Repository, private val vehicleId:
             )
             form = form.copy(done = true)
         }
+        return true
     }
 
     fun delete() {
@@ -247,12 +253,13 @@ class DocumentEditViewModel(private val repo: Repository, private val vehicleId:
 fun DocumentEditScreen(vehicleId: String, documentId: String?, onDone: () -> Unit) {
     val repository = repo()
     val vm: DocumentEditViewModel = viewModel { DocumentEditViewModel(repository, vehicleId, documentId) }
+    val haptics = app.fuellog.ui.common.rememberHaptics()
     val f = vm.form
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(f.done) { if (f.done) onDone() }
     RequestNotificationPermission()
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = {
             BackTopBar(stringResource(if (documentId == null) R.string.rem_doc_add_title else R.string.rem_doc_edit_title), onDone) {
                 if (f.original != null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.rem_delete_document_cd)) }
@@ -261,7 +268,7 @@ fun DocumentEditScreen(vehicleId: String, documentId: String?, onDone: () -> Uni
     ) { padding ->
         if (!f.loaded) return@Scaffold
         Centered(Modifier.padding(padding)) {
-            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.rem_field_type), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DocumentType.entries.forEach { t ->
@@ -270,6 +277,7 @@ fun DocumentEditScreen(vehicleId: String, documentId: String?, onDone: () -> Uni
                 }
                 if (f.type == DocumentType.OTHER) {
                     OutlinedTextField(
+                        colors = app.fuellog.ui.theme.glassFieldColors(),
                         value = f.customName, onValueChange = { vm.update(f.copy(customName = it)) },
                         label = { Text(stringResource(R.string.rem_field_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -277,11 +285,12 @@ fun DocumentEditScreen(vehicleId: String, documentId: String?, onDone: () -> Uni
                 }
                 DateButton(f.expiry, { vm.update(f.copy(expiry = it)) }, Modifier.fillMaxWidth(), label = stringResource(R.string.rem_date_expires))
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = f.note, onValueChange = { vm.update(f.copy(note = it)) },
                     label = { Text(stringResource(R.string.rem_field_note)) }, placeholder = { Text(stringResource(R.string.rem_field_note_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Button(onClick = vm::save, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(stringResource(R.string.action_save)) }
+                Button(onClick = { if (vm.save()) haptics.confirm() else haptics.reject() }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(stringResource(R.string.action_save)) }
             }
         }
     }
@@ -293,7 +302,7 @@ private fun DeleteDialog(title: String, onDismiss: () -> Unit, onConfirm: () -> 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) } },
+confirmButton = { app.fuellog.ui.common.HoldToConfirm(stringResource(R.string.action_delete), { onConfirm() }, Modifier.widthIn(min = 176.dp), tone = app.fuellog.ui.common.HoldTone.Danger) },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

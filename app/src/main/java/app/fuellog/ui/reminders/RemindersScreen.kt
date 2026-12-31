@@ -1,5 +1,8 @@
 package app.fuellog.ui.reminders
 
+import app.fuellog.ui.theme.GlassCard
+import app.fuellog.domain.Parts
+import app.fuellog.data.Part
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -110,17 +113,23 @@ data class RemindersState(
     val odometer: Double = 0.0,
     val reminders: List<ReminderItem> = emptyList(),
     val documents: List<DocumentItem> = emptyList(),
+    /** Parts still fitted, most worn first. */
+    val parts: List<PartItem> = emptyList(),
+    val replacedParts: List<Part> = emptyList(),
 )
 
 /** Live latest odometer: the highest reading from refuels, expenses or the vehicle's start. */
 fun Repository.currentOdometerFlow(vehicleId: String): Flow<Double?> =
-    combine(vehicles(), entries(vehicleId), expenses(vehicleId)) { vs, entries, expenses ->
+    combine(vehicles(), entries(vehicleId), expenses(vehicleId), readings()) { vs, entries, expenses, readings ->
         val v = vs.firstOrNull { it.id == vehicleId } ?: return@combine null
-        maxOf(v.startOdometer, entries.maxOfOrNull { it.odometer } ?: 0.0, expenses.mapNotNull { it.odometer }.maxOrNull() ?: 0.0)
+        maxOf(
+            v.startOdometer, entries.maxOfOrNull { it.odometer } ?: 0.0, expenses.mapNotNull { it.odometer }.maxOrNull() ?: 0.0,
+            readings.filter { it.vehicleId == vehicleId }.maxOfOrNull { it.odometer } ?: 0.0,
+        )
     }
 
 fun remindersFor(repo: Repository, vehicleId: String): Flow<RemindersState> =
-    combine(repo.vehicles(), repo.currentOdometerFlow(vehicleId), repo.reminders(), repo.documents()) { vs, odo, rs, ds ->
+    combine(repo.vehicles(), repo.currentOdometerFlow(vehicleId), repo.reminders(), repo.documents(), repo.parts()) { vs, odo, rs, ds, ps ->
         val v = vs.firstOrNull { it.id == vehicleId }
         if (v == null || odo == null) return@combine RemindersState(loaded = true)
         val today = LocalDate.now()
@@ -130,6 +139,9 @@ fun remindersFor(repo: Repository, vehicleId: String): Flow<RemindersState> =
             reminders = rs.filter { it.vehicleId == vehicleId }.map { ReminderItem(it, Reminders.state(it, odo, today)) }
                 .sortedWith(compareBy(order) { it.state.status }),
             documents = ds.filter { it.vehicleId == vehicleId }.map { DocumentItem(it, Reminders.documentState(it, today)) },
+            parts = Parts.current(ps, vehicleId).map { PartItem(it, Parts.state(it, odo, today)) }
+                .sortedWith(compareBy(order) { p: PartItem -> p.state.status }.thenByDescending { it.state.used ?: -1.0 }),
+            replacedParts = ps.filter { it.vehicleId == vehicleId && it.replacedAt != null }.sortedByDescending { it.replacedAt },
         )
     }
 
@@ -155,17 +167,20 @@ fun RemindersScreen(
     onAddDocument: () -> Unit,
     onEditDocument: (String) -> Unit,
     onLogCost: (title: String, odometer: Double) -> Unit,
+    onAddPart: () -> Unit,
+    onEditPart: (String) -> Unit,
 ) {
     val repository = repo()
     val vm: RemindersViewModel = viewModel { RemindersViewModel(repository, vehicleId) }
     val s by vm.state.collectAsStateWithLifecycle()
     var marking by remember { mutableStateOf<Reminder?>(null) }
+    val haptics = app.fuellog.ui.common.rememberHaptics()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val screenTitle = s.vehicle?.let { stringResource(R.string.rem_screen_title_vehicle, it.name) } ?: stringResource(R.string.rem_screen_title)
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = { BackTopBar(screenTitle, onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -173,7 +188,7 @@ fun RemindersScreen(
         Centered(Modifier.padding(padding)) {
             LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
                 item { SectionHeader(stringResource(R.string.rem_section_service), stringResource(R.string.rem_current_reading, Fmt.km(s.odometer))) }
-                if (s.reminders.isEmpty()) item { Hint(stringResource(R.string.rem_empty_service)) }
+                if (s.reminders.isEmpty()) item { Hint(app.fuellog.domain.Units.swap(stringResource(R.string.rem_empty_service))) }
                 items(s.reminders, key = { it.reminder.id }) { item ->
                     ReminderCard(item, onClick = { onEditReminder(item.reminder.id) }, onMarkDone = { marking = item.reminder })
                 }
@@ -185,6 +200,25 @@ fun RemindersScreen(
                     DocumentCard(item, onClick = { onEditDocument(item.document.id) })
                 }
                 item { AddButton(stringResource(R.string.rem_add_document), onAddDocument) }
+
+                item { SectionHeader(stringResource(R.string.part_section), stringResource(R.string.part_section_subtitle)) }
+                if (s.parts.isEmpty()) item { Hint(stringResource(R.string.part_empty)) }
+                items(s.parts, key = { it.part.id }) { item -> PartCard(item) { onEditPart(item.part.id) } }
+                item { AddButton(stringResource(R.string.part_add), onAddPart) }
+                if (s.replacedParts.isNotEmpty()) {
+                    item {
+                        Text(stringResource(R.string.part_replaced_earlier), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
+                    }
+                    items(s.replacedParts, key = { it.id }) { p ->
+                        val c = LocalContext.current
+                        Text(
+                            stringResource(R.string.part_replaced_line, partName(c, p), Fmt.date(p.fittedDate), Fmt.date(p.replacedAt!!)) +
+                                (p.brand?.let { " · $it" } ?: ""),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.fillMaxWidth().clickable { onEditPart(p.id) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                }
             }
         }
     }
@@ -195,6 +229,7 @@ fun RemindersScreen(
             onDismiss = { marking = null },
             onConfirm = { odo, date ->
                 marking = null
+                haptics.confirm()
                 vm.markDone(r, odo, date)
                 scope.launch {
                     snackbar.currentSnackbarData?.dismiss()
@@ -208,8 +243,8 @@ fun RemindersScreen(
 
 @Composable
 private fun SectionHeader(title: String, subtitle: String) {
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -221,7 +256,7 @@ private fun Hint(text: String) {
 
 @Composable
 private fun AddButton(text: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(48.dp)) {
+    app.fuellog.ui.theme.GlassButton(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(48.dp)) {
         Icon(Icons.Default.Add, contentDescription = null)
         Spacer(Modifier.size(8.dp))
         Text(text)
@@ -255,11 +290,10 @@ fun reminderDueText(context: Context, st: ReminderState): String {
 private fun ReminderCard(item: ReminderItem, onClick: () -> Unit, onMarkDone: () -> Unit) {
     val r = item.reminder
     val st = item.state
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    GlassCard(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clickable(onClick = onClick),
     ) {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 StatusLabel(st.status)
@@ -275,7 +309,7 @@ private fun ReminderCard(item: ReminderItem, onClick: () -> Unit, onMarkDone: ()
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             // Meter: share of the interval used, coloured by status; the track is a lighter step.
             val color = StatusColors.of(st.status)
             LinearProgressIndicator(
@@ -298,9 +332,8 @@ private fun ReminderCard(item: ReminderItem, onClick: () -> Unit, onMarkDone: ()
 private fun DocumentCard(item: DocumentItem, onClick: () -> Unit) {
     val d = item.document
     val days = item.state.daysLeft
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    GlassCard(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -326,16 +359,16 @@ private fun DocumentCard(item: DocumentItem, onClick: () -> Unit) {
 
 @Composable
 private fun MarkDoneDialog(reminder: Reminder, currentOdometer: Double, onDismiss: () -> Unit, onConfirm: (Double, Long) -> Unit) {
-    var odo by remember { mutableStateOf(Fmt.input(currentOdometer, 1)) }
+    var odo by remember { mutableStateOf(Fmt.inputDist(currentOdometer, 1)) }
     var date by remember { mutableStateOf(System.currentTimeMillis()) }
-    val parsed = Fmt.parse(odo)
+    val parsed = Fmt.parseDist(odo)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rem_mark_done_title, reminder.title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.rem_mark_done_body), style = MaterialTheme.typography.bodyMedium)
-                NumberField(odo, { odo = it }, stringResource(R.string.rem_odometer_when_done), Modifier.fillMaxWidth(), suffix = "km", isError = parsed == null)
+                NumberField(odo, { odo = it }, stringResource(R.string.rem_odometer_when_done), Modifier.fillMaxWidth(), suffix = app.fuellog.domain.Units.distLabel, isError = parsed == null)
                 DateButton(date, { date = it }, Modifier.fillMaxWidth())
             }
         },

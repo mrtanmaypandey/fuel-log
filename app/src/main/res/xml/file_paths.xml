@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="share" path="share/" />
+    <!-- Camera writes receipt / job-card photos here before they are shrunk into files/photos. -->
+    <cache-path name="camera" path="camera/" />
+    <files-path name="photos" path="photos/" />
 </paths>

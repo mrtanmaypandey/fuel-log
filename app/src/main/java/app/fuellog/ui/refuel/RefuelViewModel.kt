@@ -50,9 +50,10 @@ data class RefuelForm(
     /** The three numbers with the calculated one at full precision (the text field shows it rounded). */
     val numbers: Triple<Double?, Double?, Double?>
         get() {
+            // Price and volume to per-litre and litres; the sum works the same in any unit.
             var a = Fmt.parse(amount)
-            var p = Fmt.parse(price)
-            var l = Fmt.parse(litres)
+            var p = Fmt.parsePrice(price, fuel)
+            var l = Fmt.parseVol(litres, fuel)
             val solved = FuelMath.solve(computed, a, p, l)
             when (computed) {
                 Field.AMOUNT -> a = solved?.let { Math.round(it * 100) / 100.0 }
@@ -62,7 +63,7 @@ data class RefuelForm(
             return Triple(a, p, l)
         }
 
-    val odometerValue: Double? get() = Fmt.parse(odometer)
+    val odometerValue: Double? get() = Fmt.parseDist(odometer)
     val odometerError get() = odometerValue == null
     val amountError get() = numbers.first?.let { it <= 0 } ?: true
     val priceError get() = numbers.second?.let { it <= 0 } ?: true
@@ -96,15 +97,15 @@ class RefuelViewModel(
             form = if (e == null) {
                 RefuelForm(
                     loaded = true, vehicle = v, fuel = fuel, tankFull = v.isDual && fuel == FuelType.CNG,
-                    price = fuelPrice?.let { Fmt.input(it) } ?: "",
+                    price = fuelPrice?.let { Fmt.inputPrice(it, fuel = fuel) } ?: "",
                     recent = if (fuelPrice != null) listOf(Field.PRICE) else emptyList(),
                     presets = presets, lastOdometer = lastOdo,
                 )
             } else {
                 RefuelForm(
                     loaded = true, vehicle = v, fuel = fuel, original = e, dateTime = e.dateTime,
-                    odometer = Fmt.input(e.odometer, 1), amount = Fmt.input(e.amount),
-                    price = Fmt.input(e.pricePerUnit), litres = Fmt.input(e.litres),
+                    odometer = Fmt.inputDist(e.odometer, 1), amount = Fmt.input(e.amount),
+                    price = Fmt.inputPrice(e.pricePerUnit, fuel = fuel), litres = Fmt.inputVol(e.litres, fuel = fuel),
                     recent = listOf(Field.AMOUNT, Field.PRICE),
                     tankFull = e.isTankFull, fuelLight = e.isFuelLightOn, missedBefore = e.missedBefore,
                     station = e.station ?: "", note = e.note ?: "",
@@ -173,10 +174,10 @@ class RefuelViewModel(
         form = f.copy(issues = issues, override = f.override && issues.any { it.blocking })
     }
 
-    fun save() {
+    fun save(): Boolean {
         val f = form
-        val v = f.vehicle ?: return
-        if (!f.fieldsValid || (f.hasBlocking && !f.override)) { form = f.copy(showErrors = true); return }
+        val v = f.vehicle ?: return false
+        if (!f.fieldsValid || (f.hasBlocking && !f.override)) { form = f.copy(showErrors = true); return false }
         val (amount, price, litres) = f.numbers
         val base = f.original ?: FuelEntry(
             id = "", vehicleId = v.id, dateTime = 0, odometer = 0.0, amount = 0.0, pricePerUnit = 0.0,
@@ -195,6 +196,7 @@ class RefuelViewModel(
             )
             form = form.copy(done = true)
         }
+        return true
     }
 
     fun delete() {

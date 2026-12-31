@@ -1,5 +1,7 @@
 package app.fuellog.ui.sync
 
+import app.fuellog.ui.theme.GlassButton
+import app.fuellog.ui.theme.GlassCard
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,7 +77,7 @@ fun SyncScreen(onBack: () -> Unit) {
     val newPeers = peers.filter { it.id !in pairedIds }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Scaffold(topBar = {
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, topBar = {
         BackTopBar(stringResource(R.string.sync_title), onBack) {
             IconButton(onClick = sync::refresh) { Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.sync_look_again)) }
         }
@@ -83,7 +85,7 @@ fun SyncScreen(onBack: () -> Unit) {
         Centered(Modifier.padding(padding)) {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
                     stringResource(R.string.sync_intro, myName),
@@ -91,14 +93,14 @@ fun SyncScreen(onBack: () -> Unit) {
                 )
                 val blocked by sync.blocked.collectAsStateWithLifecycle()
                 if (blocked) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    GlassCard(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                         Text(
                             stringResource(R.string.sync_blocked),
                             Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onErrorContainer,
                         )
                     }
                 } else if (!onNetwork) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    GlassCard(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                         Text(
                             stringResource(R.string.sync_no_network),
                             Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onErrorContainer,
@@ -121,19 +123,19 @@ fun SyncScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = muted,
                 )
                 if (code == null) {
-                    OutlinedButton(onClick = sync::showCode, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.sync_show_code)) }
+                    GlassButton(onClick = sync::showCode, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.sync_show_code)) }
                 } else {
                     CodeCard(code!!, onHide = sync::hideCode)
                 }
                 Text(stringResource(R.string.sync_nearby), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
                 if (newPeers.isEmpty()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(stringResource(R.string.sync_looking), color = muted)
                     }
                 }
                 newPeers.forEach { p ->
-                    OutlinedButton(onClick = { codeFor = p }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    GlassButton(onClick = { codeFor = p }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                         Text(stringResource(R.string.sync_pair_with, p.name), Modifier.weight(1f))
                     }
                 }
@@ -163,8 +165,8 @@ private fun StatusCard(status: SyncStatus) {
         is SyncStatus.Done -> stringResource(R.string.sync_status_done, status.peerName, app.fuellog.ui.common.Fmt.time(status.at), status.text) to MaterialTheme.colorScheme.secondaryContainer
         is SyncStatus.Failed -> status.text to MaterialTheme.colorScheme.errorContainer
     }
-    Card(colors = CardDefaults.cardColors(containerColor = color), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    GlassCard(colors = CardDefaults.cardColors(containerColor = color), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (status is SyncStatus.Working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             Text(text, style = MaterialTheme.typography.bodyMedium)
         }
@@ -173,7 +175,7 @@ private fun StatusCard(status: SyncStatus) {
 
 @Composable
 private fun PairedCard(d: PairedDevice, near: Peer?, busy: Boolean, onSync: () -> Unit, onForget: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    GlassCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(d.name, style = MaterialTheme.typography.titleMedium)
             val last = if (d.lastSyncAt > 0) stringResource(R.string.sync_last_synced, DateUtils.getRelativeTimeSpanString(d.lastSyncAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()) else stringResource(R.string.sync_not_synced_yet)
@@ -190,11 +192,11 @@ private fun PairedCard(d: PairedDevice, near: Peer?, busy: Boolean, onSync: () -
 private fun CodeCard(code: String, onHide: () -> Unit) {
     val spaced = code.chunked(3).joinToString(" ")
     val spoken = stringResource(R.string.sync_pairing_code_spoken, code.toList().joinToString(" "))
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+    GlassCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.sync_pairing_code), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
             Text(
-                spaced, fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
+                spaced, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
                 modifier = Modifier.semantics { contentDescription = spoken },
             )
             Text(stringResource(R.string.sync_code_help), style = MaterialTheme.typography.bodySmall)
@@ -213,6 +215,7 @@ private fun EnterCodeDialog(name: String, onDismiss: () -> Unit, onConfirm: (Str
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.sync_enter_body, name))
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = code,
                     onValueChange = { v -> code = v.filter(Char::isDigit).take(SyncProtocol.CODE_LENGTH) },
                     label = { Text(stringResource(R.string.sync_code_label)) }, singleLine = true,

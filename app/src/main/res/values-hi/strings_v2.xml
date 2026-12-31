@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_customise">होम स्क्रीन बदलें</string>
+    <string name="tile_customise_body">चुनें कि होम स्क्रीन पर कौन-सी टाइलें दिखें, किस क्रम में, और हर टाइल आधी चौड़ी हो या पूरी।</string>
+    <string name="tile_reset">पहले जैसा करें</string>
+    <string name="tile_half">आधी</string>
+    <string name="tile_full">पूरी</string>
+    <string name="tile_hidden">छिपी हुई</string>
+    <string name="tile_move_up">%1$s को ऊपर ले जाएं</string>
+    <string name="tile_move_down">%1$s को नीचे ले जाएं</string>
+    <string name="tile_charts">चार्ट</string>
+    <string name="tile_set_up">सेट करें</string>
+
+    <string name="tile_fuel_left">टैंक में फ्यूल</string>
+    <string name="tile_about">≈ %1$s</string>
+    <string name="tile_at_least">≥ %1$s</string>
+    <string name="tile_range">%1$s और चलेगी</string>
+    <string name="tile_fuel_left_empty">पहले रिफ्यूल के बाद दिखेगा।</string>
+    <string name="tile_fuel_left_no_tank">गेज देखने के लिए टैंक का साइज़ डालें।</string>
+    <string name="tile_fuel_left_basis">%2$s को %1$s की रीडिंग से निकाला गया।</string>
+    <string name="tile_fuel_left_basis_projected">%2$s को %1$s, और उसके बाद रोज़ लगभग %3$s मानकर। सही आंकड़े के लिए ओडोमीटर अपडेट करें।</string>
+    <string name="tile_fuel_left_unknown">कम से कम इतना: सही पता करने के लिए किसी रिफ्यूल को टैंक फुल या फ्यूल लाइट ऑन मार्क करें।</string>
+    <string name="tile_gauge_cd">फ्यूल गेज, %1$d%% भरा</string>
+    <string name="tile_update_odometer">ओडोमीटर अपडेट करें</string>
+    <string name="tile_update_body">ओडोमीटर पर अभी जो दिख रहा है, वह डालें। टैंक का फ्यूल और सर्विस रिमाइंडर अपडेट होंगे; कोई रिफ्यूल नहीं जुड़ेगा।</string>
+    <string name="tile_update_field">अभी का ओडोमीटर</string>
+    <string name="tile_update_guess">शायद लगभग %1$s</string>
+    <string name="tile_update_last">पिछली रीडिंग: %1$s</string>
+    <string name="tile_update_error">%1$s या उससे ज़्यादा होना चाहिए</string>
+
+    <string name="tile_mileage">माइलेज</string>
+    <string name="tile_mileage_exact">सही नापा गया</string>
+    <string name="tile_mileage_estimate">अनुमान</string>
+    <string name="tile_mileage_wait">कुछ रिफ्यूल के बाद दिखेगा</string>
+    <string name="tile_mileage_chart_cd">हाल का माइलेज: %1$s</string>
+
+    <string name="tile_month_spend_short">इस महीने का खर्च</string>
+    <string name="tile_month_spend">%1$s में खर्च</string>
+    <string name="tile_spend_split">फ्यूल %1$s · बाकी %2$s</string>
+    <string name="tile_spend_chart_cd">महीने के हिसाब से खर्च: %1$s</string>
+
+    <string name="tile_next_refuel">अगला रिफ्यूल</string>
+    <string name="tile_next_refuel_wait">टैंक फुल या फ्यूल लाइट ऑन वाले रिफ्यूल के बाद दिखेगा।</string>
+    <string name="tile_next_refuel_togo">लगभग %1$s बाकी</string>
+    <string name="tile_next_refuel_now">लगभग अभी</string>
+    <string name="tile_cost_100">%1$s प्रति 100 km, सिर्फ़ फ्यूल</string>
+
+    <string name="tile_service">अगली सर्विस</string>
+    <string name="tile_service_empty">ऑयल बदलने, सर्विस वगैरह का रिमाइंडर जोड़ें।</string>
+    <string name="tile_documents">कागज़ात</string>
+    <string name="tile_documents_empty">इंश्योरेंस, PUC और RC की एक्सपायरी अलर्ट।</string>
+    <string name="tile_parts">पार्ट्स और वारंटी</string>
+    <string name="tile_parts_empty">बैटरी, टायर और बाकी पार्ट्स: कितने पुराने हैं और वारंटी कब तक।</string>
+
+    <string name="tile_price_short">फ्यूल का दाम</string>
+    <string name="tile_price">%1$s का दाम</string>
+    <string name="tile_price_up">%2$s से %1$s बढ़ा</string>
+    <string name="tile_price_down">%2$s से %1$s घटा</string>
+    <string name="tile_price_same">%1$s जितना ही</string>
+    <string name="tile_price_chart_cd">हाल के रिफ्यूल पर दाम: %1$s</string>
+
+    <string name="exp_amount_received">मिली रकम</string>
+    <string name="exp_income_hint">इस गाड़ी के लिए आया पैसा, जैसे रीइम्बर्समेंट या शेयर की गई सवारी। इससे चलाने का खर्च कम दिखता है, इसे खर्च में नहीं गिना जाता।</string>
+    <string name="exp_paid_with">किससे दिया</string>
+    <string name="exp_received_by">किससे मिला</string>
+    <string name="exp_tag">टैग (ज़रूरी नहीं)</string>
+    <string name="exp_tag_hint">जैसे ऑफ़िस, पुणे ट्रिप</string>
+    <string name="exp_photo_label">रसीद या जॉब कार्ड</string>
+    <string name="exp_has_photo">फ़ोटो है</string>
+    <string name="dash_stat_received">मिला पैसा</string>
+
+    <string name="photo_take">फ़ोटो लें</string>
+    <string name="photo_choose">चुनें</string>
+    <string name="photo_remove">हटाएं</string>
+    <string name="photo_view">फ़ोटो, देखने के लिए टैप करें</string>
+    <string name="photo_on_other_device">यह फ़ोटो दूसरे फ़ोन पर जोड़ी गई थी और वहीं है।</string>
+    <string name="photo_private_note">फ़ोटो इसी फ़ोन पर रहती हैं। ये बैकअप या सिंक में नहीं जातीं।</string>
+
+    <string name="main_vehicle_tank_hint">टैंक की क्षमता: मैनुअल में लिखी पूरी क्षमता, रिज़र्व मिलाकर। रिज़र्व: फ्यूल लाइट जलने पर जितना बचता है।</string>
+    <string name="main_vehicle_bought">कब खरीदी (ज़रूरी नहीं)</string>
+    <string name="main_vehicle_bought_add">खरीदने की तारीख डालें</string>
+    <string name="main_vehicle_bought_hint">इससे पार्ट्स को ओरिजिनल मार्क कर सकते हैं, ताकि उनकी उम्र खरीदने के दिन से गिनी जाए।</string>
+
+    <string name="part_section">पार्ट्स और वारंटी</string>
+    <string name="part_section_subtitle">हर पार्ट कितना पुराना है, आमतौर पर कब बदलना पड़ता है, और वारंटी कब खत्म होगी</string>
+    <string name="part_empty">अभी कोई पार्ट नहीं। पहले बैटरी और टायर जोड़ें: ये दूरी के साथ उम्र से भी घिसते हैं।</string>
+    <string name="part_add">पार्ट जोड़ें</string>
+    <string name="part_add_title">पार्ट जोड़ें</string>
+    <string name="part_edit_title">पार्ट बदलें</string>
+    <string name="part_replace_title">%1$s बदला</string>
+    <string name="part_replace_body">नया पार्ट डालें। पुराना \"पहले बदले गए\" में चला जाएगा, ताकि उसका रिकॉर्ड रहे।</string>
+    <string name="part_replace_button">नए से बदला</string>
+    <string name="part_replace_save">नया पार्ट सेव करें</string>
+    <string name="part_delete_cd">पार्ट मिटाएं</string>
+    <string name="part_delete_q">यह पार्ट मिटाएं?</string>
+    <string name="part_delete_body">अगर आपने इसे बदलवाया है, तो \"नए से बदला\" इस्तेमाल करें; उससे रिकॉर्ड बना रहता है।</string>
+    <string name="part_field_kind">पार्ट</string>
+    <string name="part_field_name">नाम</string>
+    <string name="part_field_brand">ब्रांड या मॉडल (ज़रूरी नहीं)</string>
+    <string name="part_field_brand_hint">जैसे Amaron 35Ah, MRF ZVTV</string>
+    <string name="part_fitted">कब लगा</string>
+    <string name="part_fitted_on">तारीख</string>
+    <string name="part_original">ओरिजिनल पार्ट, %1$s से</string>
+    <string name="part_fitted_odo">लगते समय ओडोमीटर (ज़रूरी नहीं)</string>
+    <string name="part_fitted_odo_hint">अभी का ओडोमीटर: %1$s</string>
+    <string name="part_fitted_odo_error">अभी के ओडोमीटर (%1$s) से ज़्यादा नहीं हो सकता</string>
+    <string name="part_life">आमतौर पर कितना चलता है</string>
+    <string name="part_life_hint">%1$s के लिए आम अंदाज़ा। मैनुअल या वारंटी कार्ड के हिसाब से बदलें; अगर इस तरह नहीं घिसता तो खाली छोड़ दें।</string>
+    <string name="part_has_warranty">वारंटी है</string>
+    <string name="part_warranty_until">वारंटी कब तक</string>
+    <string name="part_years_from_fitting">%1$d साल</string>
+    <string name="part_note_hint">दुकान, बिल नंबर, कुछ भी काम का</string>
+    <string name="part_photo_label">बिल या वारंटी कार्ड</string>
+    <string name="part_status_good">ठीक</string>
+    <string name="part_fitted_ago">%1$s पहले लगा</string>
+    <string name="part_age_new">एक महीने से कम</string>
+    <string name="part_age_months">%1$d महीने</string>
+    <string name="part_age_years">%1$d साल %2$d महीने</string>
+    <string name="part_driven">तब से %1$s</string>
+    <string name="part_past_life">आम उम्र पूरी हो चुकी: जल्दी जांच कराएं</string>
+    <string name="part_change_in_one">आमतौर पर लगभग %1$s में बदलना पड़ता है</string>
+    <string name="part_change_in_two">आमतौर पर लगभग %1$s या %2$s में बदलना पड़ता है</string>
+    <plurals name="part_months">
+        <item quantity="one">%d महीना</item>
+        <item quantity="other">%d महीने</item>
+    </plurals>
+    <plurals name="part_warranty_left">
+        <item quantity="one">वारंटी %1$s तक (%2$d दिन बाकी)</item>
+        <item quantity="other">वारंटी %1$s तक (%2$d दिन बाकी)</item>
+    </plurals>
+    <string name="part_warranty_today">वारंटी आज खत्म</string>
+    <string name="part_warranty_ended">वारंटी %1$s को खत्म हुई</string>
+    <string name="part_replaced_earlier">पहले बदले गए</string>
+    <string name="part_replaced_line">%1$s: %2$s से %3$s तक</string>
+    <string name="tile_light_at">फ्यूल लाइट कब</string>
+    <string name="tile_refuel_by">रिफ्यूल कब तक</string>
+    <string name="part_warranty_until_date">वारंटी %1$s तक</string>
+    <string name="hold_to_confirm">पुष्टि के लिए दबाए रखें</string>
+    <string name="hold_keep">दबाए रखें…</string>
+    <string name="entry_save_changes">बदलाव सेव करें</string>
+    <string name="settings_glass">Liquid Glass</string>
+    <string name="settings_glass_desc">पारदर्शी, परतों वाले पैनल। तेज़ धूप में आसानी से पढ़ने के लिए बंद करें, तब ठोस कार्ड दिखेंगे।</string>
+    <string name="settings_ambient">Ambient light</string>
+    <string name="settings_ambient_desc">हर स्क्रीन के पीछे आपकी गाड़ी के रंग की हल्की रोशनी।</string>
+    <string name="settings_section_units">इकाइयाँ</string>
+    <string name="settings_distance">दूरी</string>
+    <string name="settings_km">किलोमीटर</string>
+    <string name="settings_miles">मील</string>
+    <string name="settings_units_note">सिर्फ़ दूरी और ईंधन दिखाने और लिखने का तरीका बदलता है। सेव डेटा, बैकअप और सिंक वैसे ही रहते हैं।</string>
+    <string name="settings_volume">ईंधन</string>
+    <string name="settings_litres">लीटर</string>
+    <string name="settings_us_gal">US गैलन</string>
+    <string name="settings_uk_gal">UK गैलन</string>
+    <string name="settings_volume_note">गैलन चुनने पर माइलेज mpg में दिखेगा। US गैलन 3.785 L, UK गैलन 4.546 L।</string>
+    <string name="settings_change_units">इकाइयाँ बदलें</string>
+    <string name="settings_switch_units">इकाइयाँ बदलें</string>
+    <string name="settings_us_gal_short">US गैलन</string>
+    <string name="settings_uk_gal_short">UK गैलन</string>
+    <string name="settings_units_preview">हर स्क्रीन बदलेगी। जैसे %1$s अब %2$s दिखेगा, और %3$s अब %4$s।</string>
+    <string name="settings_units_same">आप अभी यही इकाइयाँ इस्तेमाल कर रहे हैं।</string>
+    <string name="tile_fuel_left_dual">पेट्रोल + CNG के लिए नहीं दिखता: Fuel Log यह नहीं जान सकता कि गाड़ी कौन सा ईंधन चला रही है।</string>
+</resources>

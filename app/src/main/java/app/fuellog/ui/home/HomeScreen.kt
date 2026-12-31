@@ -2,6 +2,22 @@ package app.fuellog.ui.home
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import app.fuellog.ui.common.rememberHaptics
+import androidx.compose.ui.graphics.Color
+import app.fuellog.ui.common.GlidePills
+import app.fuellog.ui.theme.GlassButton
+import app.fuellog.ui.theme.GlassCard
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import app.fuellog.ui.common.AppIcons
+import app.fuellog.ui.reminders.ReminderItem
+import app.fuellog.ui.reminders.PartItem
+import app.fuellog.ui.reminders.DocumentItem
+import app.fuellog.domain.FuelLeftEstimate
+import app.fuellog.domain.FuelLeft
+import app.fuellog.data.Expense
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -101,6 +117,13 @@ data class HomeState(
     val stats: VehicleStats? = null,
     /** Service items and documents that need attention, most urgent first. */
     val due: List<DueItem> = emptyList(),
+    val expenses: List<Expense> = emptyList(),
+    val fuelLeft: FuelLeftEstimate? = null,
+    val reminders: List<ReminderItem> = emptyList(),
+    val documents: List<DocumentItem> = emptyList(),
+    val parts: List<PartItem> = emptyList(),
+    val odometer: Double = 0.0,
+    val layout: List<TileSlot> = HomeLayout.parse(null),
 )
 
 /** Either a service reminder ([reminderTitle] + [reminderState]) or a document ([document] + [docDaysLeft]). Text is resolved in Compose. */
@@ -121,16 +144,25 @@ class HomeViewModel(private val repo: Repository) : ViewModel() {
             .flatMapLatest { (vehicles, id, currency) ->
                 val selected = vehicles.firstOrNull { it.id == id } ?: vehicles.firstOrNull()
                 if (selected == null) flowOf(HomeState(loaded = true, vehicles = vehicles, currency = currency))
-                else combine(repo.entries(selected.id), remindersFor(repo, selected.id)) { entries, rs ->
+                else combine(
+                    repo.entries(selected.id), remindersFor(repo, selected.id), repo.expenses(selected.id), repo.readings(), repo.prefs.homeTiles,
+                ) { entries, rs, expenses, readings, tiles ->
                     val due = rs.reminders.filter { it.state.status != DueStatus.OK }
                         .map { DueItem(it.state.status, reminderTitle = it.reminder.title, reminderState = it.state) } +
                         rs.documents.filter { it.state.status != DueStatus.OK }.map {
                             DueItem(it.state.status, document = it.document, docDaysLeft = it.state.daysLeft)
                         }
+                    val stats = MileageEngine.stats(selected, entries)
                     HomeState(
-                        true, vehicles, selected, entries, currency,
-                        MileageEngine.stats(selected, entries),
+                        true, vehicles, selected, entries, currency, stats,
                         due.sortedBy { if (it.status == DueStatus.OVERDUE) 0 else 1 },
+                        expenses = expenses,
+                        // Not for petrol + CNG: the app can't tell which fuel the car is burning, so neither tank can be tracked.
+                        fuelLeft = if (selected.isDual) null else FuelLeft.estimate(
+                            selected, entries, expenses, readings.filter { it.vehicleId == selected.id }, stats.average, System.currentTimeMillis(),
+                        ),
+                        reminders = rs.reminders, documents = rs.documents, parts = rs.parts, odometer = rs.odometer,
+                        layout = HomeLayout.parse(tiles),
                     )
                 }
             }
@@ -139,6 +171,10 @@ class HomeViewModel(private val repo: Repository) : ViewModel() {
     fun select(id: String) {
         selectedId.value = id
         repo.prefs.selectedVehicleId = id
+    }
+
+    fun saveReading(vehicleId: String, odometer: Double) {
+        viewModelScope.launch { repo.saveReading(vehicleId, odometer) }
     }
 }
 
@@ -156,16 +192,19 @@ fun HomeScreen(
     onCompare: () -> Unit,
     onAddExpense: (String) -> Unit,
     onReminders: (String) -> Unit,
+    onCustomise: () -> Unit,
 ) {
     val repository = repo()
     val vm: HomeViewModel = viewModel { HomeViewModel(repository) }
     val state by vm.state.collectAsStateWithLifecycle()
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
+                colors = app.fuellog.ui.common.clearTopBar(),
                 actions = {
+                    if (state.selected != null) IconButton(onClick = onCustomise) { Icon(AppIcons.Tune, contentDescription = stringResource(R.string.tile_customise)) }
                     if (state.vehicles.size >= 2) TextButton(onClick = onCompare, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.main_compare)) }
                     IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.main_settings)) }
                 },
@@ -176,7 +215,7 @@ fun HomeScreen(
             when {
                 !state.loaded -> Unit
                 state.selected == null -> EmptyState(onAddVehicle, onImport)
-                else -> VehicleHome(state, vm::select, onAddVehicle, onEditVehicle, onRefuel, onEditEntry, onHistory, onDashboard, onAddExpense, onReminders)
+                else -> VehicleHome(state, vm::select, onAddVehicle, onEditVehicle, onRefuel, onEditEntry, onHistory, onDashboard, onAddExpense, onReminders, onCustomise, vm::saveReading)
             }
         }
     }
@@ -206,7 +245,7 @@ private fun EmptyState(onAddVehicle: () -> Unit, onImport: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onImport, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.import_home_link), textAlign = TextAlign.Center) }
         Spacer(Modifier.height(24.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        GlassCard(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(R.string.main_tip_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
                 Spacer(Modifier.height(4.dp))
@@ -231,34 +270,58 @@ private fun VehicleHome(
     onDashboard: (String) -> Unit,
     onAddExpense: (String) -> Unit,
     onReminders: (String) -> Unit,
+    onCustomise: () -> Unit,
+    onSaveReading: (String, Double) -> Unit,
 ) {
     val vehicle = state.selected!!
+    val accent = vehicleColor(vehicle.colorIndex)
+    androidx.compose.runtime.LaunchedEffect(accent) { app.fuellog.ui.theme.AmbientLight.accent = accent }
+    var updating by remember { mutableStateOf(false) }
+    val haptics = rememberHaptics()
+    val tileData = TileData(
+        vehicle, state.entries, state.expenses, state.stats, state.fuelLeft, state.reminders, state.documents, state.parts,
+        state.currency, vehicleColor(vehicle.colorIndex),
+    )
+    val tileActions = TileActions(
+        onDashboard = { onDashboard(vehicle.id) }, onReminders = { onReminders(vehicle.id) },
+        onHistory = { onHistory(vehicle.id) }, onUpdateOdometer = { updating = true },
+    )
+    val tiles: @Composable () -> Unit = {
+        Column {
+            TileGrid(state.layout, tileData, tileActions)
+            TextButton(onClick = onCustomise, modifier = Modifier.padding(start = 8.dp).height(48.dp)) {
+                Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.tile_customise))
+            }
+        }
+    }
+    if (updating) {
+        UpdateOdometerDialog(state.fuelLeft, state.odometer, onDismiss = { updating = false }) { odo ->
+            updating = false
+            haptics.confirm()
+            onSaveReading(vehicle.id, odo)
+        }
+    }
     val entries = state.entries
     val distances = distancesSincePrevious(entries)
 
+    val vehicleColors = state.vehicles.associate { it.id to vehicleColor(it.colorIndex) }
     val chips: @Composable () -> Unit = {
         val addVehicleDesc = stringResource(R.string.main_add_vehicle)
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(state.vehicles, key = { it.id }) { v ->
-                FilterChip(
-                    selected = v.id == vehicle.id,
-                    onClick = { onSelect(v.id) },
-                    label = { Text(v.name) },
-                    leadingIcon = { ColorDot(vehicleColor(v.colorIndex)) },
-                    modifier = Modifier.height(48.dp),
-                )
-            }
-            item {
-                AssistChip(
-                    onClick = onAddVehicle,
-                    label = { Text(stringResource(R.string.action_add)) },
-                    leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, Modifier.size(18.dp)) },
-                    modifier = Modifier.height(48.dp).semantics { contentDescription = addVehicleDesc },
-                )
-            }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlidePills(
+                options = state.vehicles, selected = vehicle, label = { it.name }, onSelect = { onSelect(it.id) },
+                colorOf = { vehicleColors[it.id] },
+                leading = { ColorDot(vehicleColors[it.id] ?: Color.Gray) },
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Spacer(Modifier.size(8.dp))
+            app.fuellog.ui.theme.GlassButton(
+                onClick = onAddVehicle,
+                modifier = Modifier.size(56.dp).semantics { contentDescription = addVehicleDesc },
+                contentPadding = PaddingValues(0.dp),
+            ) { Icon(Icons.Default.Add, contentDescription = null) }
         }
     }
     val actions: @Composable () -> Unit = {
@@ -271,9 +334,9 @@ private fun VehicleHome(
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.main_add_refuel), style = MaterialTheme.typography.titleMedium)
             }
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { onAddExpense(vehicle.id) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.main_add_expense)) }
-                OutlinedButton(onClick = { onReminders(vehicle.id) }, modifier = Modifier.weight(1f).height(48.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                GlassButton(onClick = { onAddExpense(vehicle.id) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.main_add_expense)) }
+                GlassButton(onClick = { onReminders(vehicle.id) }, modifier = Modifier.weight(1f).height(48.dp)) {
                     Text(if (state.due.isEmpty()) stringResource(R.string.main_reminders) else stringResource(R.string.main_reminders_count, state.due.size))
                 }
             }
@@ -283,7 +346,7 @@ private fun VehicleHome(
     fun LazyListScope.recentItems() {
         item {
             Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp),
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.main_recent_refuels), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
@@ -300,10 +363,13 @@ private fun VehicleHome(
                 )
             }
         }
-        recent.forEachIndexed { i, e ->
-            item(key = e.id) {
-                EntryRow(e, vehicle, state.currency, distances[e.id], onClick = { onEditEntry(vehicle.id, e.id) })
-                if (i < recent.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+        if (recent.isNotEmpty()) item(key = "recent") {
+            // One glass panel for the list, so it reads as a group under its heading.
+            GlassCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                recent.forEachIndexed { i, e ->
+                    EntryRow(e, vehicle, state.currency, distances[e.id], onClick = { onEditEntry(vehicle.id, e.id) })
+                    if (i < recent.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                }
             }
         }
     }
@@ -315,7 +381,8 @@ private fun VehicleHome(
                 LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) {
                     item { chips() }
                     if (state.due.isNotEmpty()) item { DueCard(state.due) { onReminders(vehicle.id) } }
-                    item { SummaryCard(vehicle, entries, state.stats, state.currency, onEditVehicle, onDashboard) }
+                    item { VehicleHeader(vehicle, state.odometer, onEditVehicle, onDashboard) }
+                    item { tiles() }
                 }
                 LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                     item { actions() }
@@ -326,8 +393,9 @@ private fun VehicleHome(
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 item { chips() }
                 if (state.due.isNotEmpty()) item { DueCard(state.due) { onReminders(vehicle.id) } }
-                item { SummaryCard(vehicle, entries, state.stats, state.currency, onEditVehicle, onDashboard) }
+                item { VehicleHeader(vehicle, state.odometer, onEditVehicle, onDashboard) }
                 item { actions() }
+                item { Spacer(Modifier.height(4.dp)); tiles() }
                 recentItems()
             }
         }
@@ -335,93 +403,25 @@ private fun VehicleHome(
 }
 
 @Composable
-private fun SummaryCard(
-    vehicle: Vehicle,
-    entries: List<FuelEntry>,
-    stats: VehicleStats?,
-    currency: String,
-    onEdit: (String) -> Unit,
-    onDashboard: (String) -> Unit,
-) {
-    val zone = ZoneId.systemDefault()
-    val thisMonth = YearMonth.now(zone)
-    val monthSpend = entries
-        .filter { YearMonth.from(Instant.ofEpochMilli(it.dateTime).atZone(zone)) == thisMonth }
-        .sumOf { it.amount }
-    val last = entries.firstOrNull()
-    val lastOdo = last?.odometer ?: vehicle.startOdometer
-    val summaryLine = stringResource(R.string.main_summary_line, stringResource(vehicle.type.labelRes), fuelLabel(vehicle.fuelType, vehicle.secondFuel), Fmt.km(lastOdo))
-
-    Card(
-        onClick = { onDashboard(vehicle.id) },
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ColorDot(vehicleColor(vehicle.colorIndex), size = 14)
-                Spacer(Modifier.size(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(vehicle.name, style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        summaryLine,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                IconButton(onClick = { onEdit(vehicle.id) }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.main_edit_vehicle)) }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(if (stats?.dual != null) R.string.dual_avg_mileage else R.string.main_avg_mileage), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stats?.average?.let { Fmt.mileage(it, stats.fuel) } ?: "—",
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.size(10.dp))
-                if (stats?.average != null) ExactTag(stats.averageExact)
-            }
-            if (stats?.average == null) {
-                Text(
-                    if (stats?.dual != null) stringResource(R.string.dual_shows_after)
-                    else pluralStringResource(R.plurals.main_shows_after, MileageEngine.MIN_ENTRIES, MileageEngine.MIN_ENTRIES),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat(stringResource(R.string.main_cost_per_km), stats?.fuelCostPerKm?.let { Fmt.perKm(currency, it) } ?: "—", Modifier.weight(1f))
-                Stat(stringResource(R.string.main_fuel_this_month), Fmt.money(currency, monthSpend), Modifier.weight(1f))
-            }
-            val nr = stats?.nextRefuel
-            if (nr != null) {
-                Spacer(Modifier.height(12.dp))
-                Stat(
-                    stringResource(if (nr.untilLight) R.string.main_light_expected else if (stats.fuel == FuelType.CNG) R.string.dual_plan_cng else R.string.main_plan_refuel),
-                    Fmt.kmWhole(nr.atOdometer),
-                )
-                Text(
-                    nextRefuelDetail(nr, stats.fuel, currency),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = { onDashboard(vehicle.id) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.height(48.dp)) {
-                Text(stringResource(R.string.main_stats_charts))
-            }
+private fun VehicleHeader(vehicle: Vehicle, odometer: Double, onEdit: (String) -> Unit, onDashboard: (String) -> Unit) {
+    val summaryLine = stringResource(R.string.main_summary_line, stringResource(vehicle.type.labelRes), fuelLabel(vehicle.fuelType, vehicle.secondFuel), Fmt.km(odometer))
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ColorDot(vehicleColor(vehicle.colorIndex), size = 14)
+        Spacer(Modifier.size(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(vehicle.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(summaryLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        TextButton(onClick = { onDashboard(vehicle.id) }, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.tile_charts)) }
+        IconButton(onClick = { onEdit(vehicle.id) }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.main_edit_vehicle)) }
     }
 }
 
 @Composable
 private fun DueCard(items: List<DueItem>, onClick: () -> Unit) {
-    Card(
+    GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items.take(3).forEach { d ->

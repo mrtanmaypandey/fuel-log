@@ -1,5 +1,7 @@
 package app.fuellog.ui.history
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -115,7 +117,7 @@ fun HistoryScreen(
         }
     }
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = { BackTopBar(stringResource(R.string.entry_history_title), onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
@@ -128,11 +130,8 @@ fun HistoryScreen(
     ) { padding ->
         Centered(Modifier.padding(padding)) {
             Column {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    listOf(R.string.entry_tab_refuels, R.string.entry_tab_expenses).forEachIndexed { i, labelRes ->
-                        SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(labelRes)) }
-                    }
-                }
+                val tabNames = listOf(stringResource(R.string.entry_tab_refuels), stringResource(R.string.entry_tab_expenses))
+                app.fuellog.ui.common.GlidePills(listOf(0, 1), tab, { tabNames[it] }, { tab = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), fillWidth = true)
                 if (tab == 0) {
                     val list = entries ?: return@Column
                     val v = vehicle ?: return@Column
@@ -147,8 +146,7 @@ fun HistoryScreen(
                                     vm.setDeleted(e, true)
                                     undoable(refuelDeletedMsg) { vm.setDeleted(e, false) }
                                 }) {
-                                    EntryRow(e, v, currency, distances[e.id], onClick = { onEdit(e.id) },
-                                        modifier = Modifier.background(MaterialTheme.colorScheme.surface))
+                                    EntryRow(e, v, currency, distances[e.id], onClick = { onEdit(e.id) })
                                 }
                             }
                         }
@@ -158,7 +156,7 @@ fun HistoryScreen(
                     if (list.isEmpty()) Empty(stringResource(R.string.entry_expenses_empty))
                     else {
                         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
-                            grouped(list, { it.date }, { it.id }, { month -> Fmt.money(currency, month.sumOf { it.amount }) }) { e ->
+                            grouped(list, { it.date }, { it.id }, { month -> Fmt.money(currency, month.filter { !it.category.isIncome }.sumOf { it.amount }) }) { e ->
                                 SwipeToDelete(onDelete = {
                                     vm.setDeleted(e, true)
                                     undoable(expenseDeletedMsg) { vm.setDeleted(e, false) }
@@ -202,8 +200,9 @@ private fun MonthHeader(title: String, total: String) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp)
+            .background(app.fuellog.ui.theme.LocalGlass.current.raised, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
@@ -216,15 +215,21 @@ fun ExpenseRow(e: Expense, currency: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(e.category.labelRes), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(e.category.labelRes), style = MaterialTheme.typography.titleSmall)
+                e.tag?.let { Spacer(Modifier.size(8.dp)); app.fuellog.ui.common.Tag(it) }
+                if (e.photo != null) {
+                    Spacer(Modifier.size(8.dp))
+                    Icon(app.fuellog.ui.common.AppIcons.Photo, contentDescription = stringResource(R.string.exp_has_photo), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             Text(
-                listOfNotNull(Fmt.shortDate(e.date), e.odometer?.let { Fmt.km(it) }).joinToString("  ·  "),
+                listOfNotNull(Fmt.shortDate(e.date), e.odometer?.let { Fmt.km(it) }, e.paymentMethod?.let { stringResource(it.labelRes) }).joinToString("  ·  "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -232,8 +237,9 @@ fun ExpenseRow(e: Expense, currency: String, onClick: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             }
         }
-        Spacer(Modifier.size(12.dp))
-        Text(Fmt.money(currency, e.amount), style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.size(16.dp))
+        if (e.category.isIncome) Text("+" + Fmt.money(currency, e.amount), style = MaterialTheme.typography.titleMedium, color = app.fuellog.ui.reminders.StatusColors.good)
+        else Text(Fmt.money(currency, e.amount), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -245,11 +251,19 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
             if (value == SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false
         },
     )
+    val haptics = app.fuellog.ui.common.rememberHaptics()
+    // One detent when the swipe passes the point where letting go deletes, and again if pulled back.
+    var armed by remember { mutableStateOf(false) }
+    LaunchedEffect(state.targetValue) {
+        val now = state.targetValue == SwipeToDismissBoxValue.EndToStart
+        if (now != armed) { armed = now; haptics.detent() }
+    }
     SwipeToDismissBox(
         state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
-            Box(
+            // Rows are see-through glass, so the red only appears while a row is being swiped.
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) Box(
                 Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {

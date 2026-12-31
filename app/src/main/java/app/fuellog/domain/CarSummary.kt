@@ -3,6 +3,7 @@ package app.fuellog.domain
 import app.fuellog.data.Expense
 import app.fuellog.data.FuelEntry
 import app.fuellog.data.FuelType
+import app.fuellog.data.OdometerReading
 import app.fuellog.data.Reminder
 import app.fuellog.data.Vehicle
 import app.fuellog.data.VehicleDocument
@@ -64,6 +65,7 @@ data class CarSummary(
         fun build(
             v: Vehicle, entries: List<FuelEntry>, expenses: List<Expense>, reminders: List<Reminder>,
             documents: List<VehicleDocument>, now: Long, zone: ZoneId = ZoneId.systemDefault(),
+            readings: List<OdometerReading> = emptyList(),
         ): CarSummary {
             val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
             val stats = MileageEngine.stats(v, entries)
@@ -75,7 +77,8 @@ data class CarSummary(
             val last = fills.maxWithOrNull(compareBy({ it.dateTime }, { it.odometer }))
 
             val readings = entries.map { it.odometer to it.dateTime } +
-                expenses.mapNotNull { x -> x.odometer?.let { it to x.date } }
+                expenses.mapNotNull { x -> x.odometer?.let { it to x.date } } +
+                readings.filter { it.deletedAt == null }.map { it.odometer to it.date }
             val reading = readings.maxWithOrNull(compareBy({ it.first }, { it.second }))?.takeIf { it.first >= v.startOdometer }
             val odometer = reading?.first ?: v.startOdometer
 
@@ -103,7 +106,8 @@ data class CarSummary(
                 rangeKm = if (litres != null && kmpl != null) litres * kmpl else null,
                 lastFill = entries.maxOfOrNull { it.dateTime },
                 monthFuel = fuel,
-                monthTotal = fuel + expenses.filter { thisMonth(it.date) }.sumOf { it.amount },
+                // Money received is not spending; it lowers running cost elsewhere, not this total.
+                monthTotal = fuel + expenses.filter { thisMonth(it.date) && !it.category.isIncome }.sumOf { it.amount },
                 fuelUnit = stats.fuel.unit,
                 service = service?.let { (r, s) ->
                     Service(r.title, s.kmLeft, s.dueDate?.atStartOfDay(zone)?.toInstant()?.toEpochMilli(), s.status)

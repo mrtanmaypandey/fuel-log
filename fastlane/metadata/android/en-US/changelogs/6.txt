@@ -1,0 +1,5 @@
+New look: tiles you can arrange, frosted glass and a soft light in your vehicle's colour (both can be turned off).
+New: fuel left in the tank, and odometer updates between refuels.
+New: parts and warranty tracking; expenses with payment, tag, photo and money received.
+New: miles, and US or UK gallons with mpg. Data stays in km and litres.
+Changing old entries, deleting, archiving and restoring now need a press and hold.

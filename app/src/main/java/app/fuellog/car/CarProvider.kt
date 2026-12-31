@@ -28,6 +28,7 @@ class CarProvider : ContentProvider() {
                 v, repo.entriesOldestFirst(v.id), repo.expenses(v.id).first(),
                 repo.allRemindersNow().filter { it.vehicleId == v.id },
                 repo.allDocumentsNow().filter { it.vehicleId == v.id }, System.currentTimeMillis(),
+                readings = repo.readingsFor(v.id),
             )
             out.addRow(
                 arrayOf<Any?>(

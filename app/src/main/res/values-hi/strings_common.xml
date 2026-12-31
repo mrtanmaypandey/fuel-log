@@ -32,4 +32,21 @@
     <string name="action_add">जोड़ें</string>
     <string name="action_table">तालिका</string>
     <string name="action_chart">चार्ट</string>
+    <string name="expense_challan">चालान</string>
+    <string name="expense_fastag">FASTag</string>
+    <string name="expense_income">मिला पैसा</string>
+    <string name="pay_upi">UPI</string>
+    <string name="pay_cash">कैश</string>
+    <string name="pay_card">कार्ड</string>
+    <string name="pay_fastag">FASTag</string>
+    <string name="pay_other">अन्य</string>
+    <string name="part_battery">बैटरी</string>
+    <string name="part_tyres">टायर</string>
+    <string name="part_brake_pads">ब्रेक पैड</string>
+    <string name="part_wipers">वाइपर ब्लेड</string>
+    <string name="part_clutch">क्लच प्लेट</string>
+    <string name="part_spark_plugs">स्पार्क प्लग</string>
+    <string name="part_air_filter">एयर फ़िल्टर</string>
+    <string name="part_belt_chain">ड्राइव बेल्ट / चेन</string>
+    <string name="part_other">अन्य</string>
 </resources>

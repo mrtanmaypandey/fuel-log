@@ -1,5 +1,6 @@
 package app.fuellog.ui.common
 
+import app.fuellog.ui.theme.GlassCard
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -108,11 +109,10 @@ fun ChartCard(
     chart: @Composable () -> Unit,
 ) {
     var showTable by remember { mutableStateOf(false) }
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 16.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
@@ -127,7 +127,7 @@ fun ChartCard(
                 if (showTable) {
                     Column {
                         table.forEachIndexed { i, (k, v) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                                 Text(k, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                                 Text(v, style = MaterialTheme.typography.bodyMedium)
                             }
@@ -151,7 +151,7 @@ fun LegendItem(color: Color, label: String, dot: Boolean) {
         if (dot) ColorDot(color, 8) else Canvas(Modifier.width(16.dp).height(8.dp)) {
             drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2.dp.toPx(), StrokeCap.Round)
         }
-        Spacer(Modifier.size(6.dp))
+        Spacer(Modifier.size(8.dp))
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

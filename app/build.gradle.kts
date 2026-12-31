@@ -18,8 +18,10 @@ android {
         applicationId = "fuellog.mileage"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.4.0"
+        // -PsideBySide installs as <applicationId>.test, next to the real app, for trying a build on demo data.
+        if (project.hasProperty("sideBySide")) applicationIdSuffix = ".test"
     }
 
     // Release signing comes from keystore.properties (never committed). Without it, release builds are unsigned.

@@ -81,13 +81,14 @@ data class VehicleForm(
     val reserve: String = "",
     val startOdo: String = "",
     val colorIndex: Int = 0,
+    val purchaseDate: Long? = null,
     val showErrors: Boolean = false,
     val done: Boolean = false,
 ) {
     val nameError get() = name.isBlank()
-    val startOdoError get() = Fmt.parse(startOdo)?.let { it < 0 } ?: true
-    val tankError get() = tank.isNotBlank() && (Fmt.parse(tank)?.let { it <= 0 } ?: true)
-    val reserveError get() = reserve.isNotBlank() && (Fmt.parse(reserve)?.let { r -> r < 0 || Fmt.parse(tank)?.let { r >= it } == true } ?: true)
+    val startOdoError get() = Fmt.parseDist(startOdo)?.let { it < 0 } ?: true
+    val tankError get() = tank.isNotBlank() && (Fmt.parseVol(tank, fuelType)?.let { it <= 0 } ?: true)
+    val reserveError get() = reserve.isNotBlank() && (Fmt.parseVol(reserve, fuelType)?.let { r -> r < 0 || Fmt.parseVol(tank, fuelType)?.let { r >= it } == true } ?: true)
     val cngError get() = secondFuel != null && cng.isNotBlank() && (Fmt.parse(cng)?.let { it <= 0 } ?: true)
     val valid get() = !nameError && !startOdoError && !tankError && !reserveError && !cngError
 }
@@ -106,9 +107,9 @@ class VehicleEditViewModel(private val repo: Repository, private val id: String?
                     loaded = true, original = v, name = v.name, type = v.type, fuelType = v.fuelType, secondFuel = v.secondFuel,
                     hasBothFuels = v.isDual && repo.entriesOldestFirst(v.id).distinctBy { it.fuelFor(v) }.size > 1,
                     cng = v.cngCapacityKg?.let { Fmt.input(it) } ?: "",
-                    tank = v.tankCapacityL?.let { Fmt.input(it) } ?: "",
-                    reserve = v.reserveL?.let { Fmt.input(it) } ?: "",
-                    startOdo = Fmt.input(v.startOdometer, 1), colorIndex = v.colorIndex,
+                    tank = v.tankCapacityL?.let { Fmt.inputVol(it, fuel = v.fuelType) } ?: "",
+                    reserve = v.reserveL?.let { Fmt.inputVol(it, fuel = v.fuelType) } ?: "",
+                    startOdo = Fmt.inputDist(v.startOdometer, 1), colorIndex = v.colorIndex, purchaseDate = v.purchaseDate,
                 )
             }
         }
@@ -116,9 +117,9 @@ class VehicleEditViewModel(private val repo: Repository, private val id: String?
 
     fun update(f: VehicleForm) { form = f }
 
-    fun save() {
+    fun save(): Boolean {
         val f = form
-        if (!f.valid) { form = f.copy(showErrors = true); return }
+        if (!f.valid) { form = f.copy(showErrors = true); return false }
         viewModelScope.launch {
             val base = f.original ?: Vehicle(
                 id = "", name = "", type = f.type, fuelType = f.fuelType, tankCapacityL = null, reserveL = null,
@@ -129,14 +130,15 @@ class VehicleEditViewModel(private val repo: Repository, private val id: String?
             val saved = repo.saveVehicle(
                 base.copy(
                     name = f.name.trim(), type = f.type, fuelType = f.fuelType,
-                    tankCapacityL = Fmt.parse(f.tank), reserveL = Fmt.parse(f.reserve),
-                    startOdometer = Fmt.parse(f.startOdo)!!, colorIndex = f.colorIndex,
+                    tankCapacityL = Fmt.parseVol(f.tank, f.fuelType), reserveL = Fmt.parseVol(f.reserve, f.fuelType),
+                    startOdometer = Fmt.parseDist(f.startOdo)!!, colorIndex = f.colorIndex, purchaseDate = f.purchaseDate,
                     secondFuel = f.secondFuel, cngCapacityKg = if (f.secondFuel != null) Fmt.parse(f.cng) else null,
                 )
             )
             if (f.original == null) repo.prefs.selectedVehicleId = saved.id
             form = form.copy(done = true)
         }
+        return true
     }
 
     fun toggleArchive() {
@@ -154,10 +156,11 @@ class VehicleEditViewModel(private val repo: Repository, private val id: String?
 fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
     val repository = repo()
     val vm: VehicleEditViewModel = viewModel { VehicleEditViewModel(repository, vehicleId) }
+    val haptics = app.fuellog.ui.common.rememberHaptics()
     val f = vm.form
     LaunchedEffect(f.done) { if (f.done) onDone() }
 
-    Scaffold(topBar = { BackTopBar(stringResource(if (vehicleId == null) R.string.main_vehicle_add_title else R.string.main_edit_vehicle), onDone) }) { padding ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, topBar = { BackTopBar(stringResource(if (vehicleId == null) R.string.main_vehicle_add_title else R.string.main_edit_vehicle), onDone) }) { padding ->
         if (!f.loaded) return@Scaffold
         Centered(Modifier.padding(padding)) {
             Column(
@@ -165,6 +168,7 @@ fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = f.name,
                     onValueChange = { vm.update(f.copy(name = it)) },
                     label = { Text(stringResource(R.string.main_vehicle_name)) },
@@ -176,16 +180,9 @@ fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
 
+                val res = androidx.compose.ui.platform.LocalContext.current.resources
                 Label(stringResource(R.string.main_vehicle_type))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    VehicleType.entries.forEachIndexed { i, t ->
-                        SegmentedButton(
-                            selected = f.type == t,
-                            onClick = { vm.update(f.copy(type = t)) },
-                            shape = SegmentedButtonDefaults.itemShape(i, VehicleType.entries.size),
-                        ) { Text(stringResource(t.labelRes)) }
-                    }
-                }
+                app.fuellog.ui.common.GlidePills(VehicleType.entries, f.type, { t -> res.getString(t.labelRes) }, { vm.update(f.copy(type = it)) }, Modifier.fillMaxWidth(), fillWidth = true, haptic = false)
 
                 Label(stringResource(R.string.main_vehicle_fuel))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,24 +202,42 @@ fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
 
                 NumberField(
                     f.startOdo, { vm.update(f.copy(startOdo = it)) }, stringResource(R.string.main_vehicle_odo), Modifier.fillMaxWidth(),
-                    suffix = "km",
+                    suffix = app.fuellog.domain.Units.distLabel,
                     supporting = if (f.showErrors && f.startOdoError) stringResource(R.string.main_vehicle_odo_error)
                     else stringResource(R.string.main_vehicle_odo_hint),
                     isError = f.showErrors && f.startOdoError,
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     NumberField(
                         f.tank, { vm.update(f.copy(tank = it)) }, stringResource(if (f.secondFuel != null) R.string.dual_petrol_tank else R.string.main_vehicle_tank), Modifier.weight(1f),
-                        suffix = f.fuelType.unit, supporting = if (f.tankError) stringResource(R.string.main_vehicle_check_this) else stringResource(R.string.main_vehicle_optional),
+                        suffix = if (f.fuelType == FuelType.CNG) f.fuelType.unit else app.fuellog.domain.Units.volLabel, supporting = if (f.tankError) stringResource(R.string.main_vehicle_check_this) else stringResource(R.string.main_vehicle_optional),
                         isError = f.showErrors && f.tankError,
                     )
                     NumberField(
                         f.reserve, { vm.update(f.copy(reserve = it)) }, stringResource(R.string.main_vehicle_reserve), Modifier.weight(1f),
-                        suffix = f.fuelType.unit, supporting = if (f.reserveError) stringResource(R.string.main_vehicle_reserve_error) else stringResource(R.string.main_vehicle_optional),
+                        suffix = if (f.fuelType == FuelType.CNG) f.fuelType.unit else app.fuellog.domain.Units.volLabel, supporting = if (f.reserveError) stringResource(R.string.main_vehicle_reserve_error) else stringResource(R.string.main_vehicle_optional),
                         isError = f.showErrors && f.reserveError,
                     )
                 }
+                Text(stringResource(R.string.main_vehicle_tank_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                Label(stringResource(R.string.main_vehicle_bought))
+                val pd = f.purchaseDate
+                if (pd == null) {
+                    app.fuellog.ui.theme.GlassButton(
+                        onClick = { vm.update(f.copy(purchaseDate = System.currentTimeMillis())) },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    ) { Text(stringResource(R.string.main_vehicle_bought_add)) }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        app.fuellog.ui.common.DateButton(pd, { vm.update(f.copy(purchaseDate = it)) }, Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = { vm.update(f.copy(purchaseDate = null)) }, modifier = Modifier.height(48.dp)) {
+                            Text(stringResource(R.string.photo_remove))
+                        }
+                    }
+                }
+                Text(stringResource(R.string.main_vehicle_bought_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 if (f.secondFuel != null) NumberField(
                     f.cng, { vm.update(f.copy(cng = it)) }, stringResource(R.string.dual_cylinder), Modifier.fillMaxWidth(),
@@ -231,17 +246,18 @@ fun VehicleEditScreen(vehicleId: String?, onDone: () -> Unit) {
                 )
 
                 Label(stringResource(R.string.main_vehicle_colour))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     (0 until VEHICLE_COLOR_COUNT).forEach { i -> Swatch(vehicleColor(i), i == f.colorIndex) { vm.update(f.copy(colorIndex = i)) } }
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = vm::save, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(stringResource(R.string.action_save)) }
+                Button(onClick = { if (vm.save()) haptics.confirm() else haptics.reject() }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(stringResource(R.string.action_save)) }
 
                 f.original?.let { v ->
-                    OutlinedButton(onClick = vm::toggleArchive, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text(stringResource(if (v.archived) R.string.main_vehicle_restore else R.string.main_vehicle_archive))
-                    }
+                    app.fuellog.ui.common.HoldToConfirm(
+                        stringResource(if (v.archived) R.string.main_vehicle_restore else R.string.main_vehicle_archive),
+                        { vm.toggleArchive() }, Modifier.fillMaxWidth(), tone = app.fuellog.ui.common.HoldTone.Glass,
+                    )
                     if (!v.archived) {
                         Text(
                             stringResource(R.string.main_vehicle_archive_note),
@@ -266,7 +282,7 @@ private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
         Modifier
             .size(48.dp)
             .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
-            .padding(6.dp)
+            .padding(8.dp)
             .clip(CircleShape)
             .background(color)
             .clickable(onClick = onClick),

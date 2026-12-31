@@ -1,5 +1,6 @@
 package app.fuellog.ui.dashboard
 
+import app.fuellog.ui.theme.GlassCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
@@ -82,6 +83,8 @@ data class DashboardState(
     /** Non-fuel spend per month, aligned with [months]. */
     val otherByMonth: List<Double> = emptyList(),
     val currency: String = "₹",
+    /** Money received in the period (reimbursements and so on); not part of [expenses]. */
+    val received: Double = 0.0,
 ) {
     val otherTotal: Double get() = expenses.sumOf { it.amount }
     /** Fuel burned plus every other expense, per km driven in the period. */
@@ -89,7 +92,7 @@ data class DashboardState(
         get() {
             val st = stats ?: return null
             val fuel = st.fuelCostPerKm ?: return null
-            return if (st.distance > 0) fuel + otherTotal / st.distance else null
+            return if (st.distance > 0) fuel + (otherTotal - received) / st.distance else null
         }
 }
 
@@ -104,7 +107,8 @@ class DashboardViewModel(repo: Repository, vehicleId: String) : ViewModel() {
         val inRange = entries.filter { from == null || it.dateTime >= from }
         val zone = ZoneId.systemDefault()
         val fromMonth = from?.let { YearMonth.from(Instant.ofEpochMilli(it).atZone(zone)) }
-        val expenses = allExpenses.filter { from == null || it.date >= from }
+        val inPeriod = allExpenses.filter { from == null || it.date >= from }
+        val expenses = inPeriod.filter { !it.category.isIncome }
         val otherMap = expenses.groupBy { YearMonth.from(Instant.ofEpochMilli(it.date).atZone(zone)) }
             .mapValues { (_, l) -> l.sumOf { it.amount } }
         // Month axis covers both refuels and expenses.
@@ -122,6 +126,7 @@ class DashboardViewModel(repo: Repository, vehicleId: String) : ViewModel() {
             months = months,
             expenses = expenses,
             otherByMonth = months.map { otherMap[it.month] ?: 0.0 },
+            received = inPeriod.filter { it.category.isIncome }.sumOf { it.amount },
             currency = currency,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardState())
@@ -136,7 +141,7 @@ fun DashboardScreen(vehicleId: String, onBack: () -> Unit, onCompare: () -> Unit
     val s by vm.state.collectAsStateWithLifecycle()
     val v = s.vehicle
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = {
             BackTopBar(v?.name ?: "", onBack) {
                 if (s.vehicleCount >= 2) TextButton(onClick = onCompare) { Text(stringResource(R.string.dash_compare)) }
@@ -185,31 +190,24 @@ private fun CardRow(cards: List<@Composable () -> Unit>, columns: Int) {
 
 @Composable
 fun RangeChips(selected: TimeRange, onSelect: (TimeRange) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(TimeRange.entries) { r ->
-            FilterChip(selected = r == selected, onClick = { onSelect(r) }, label = { Text(stringResource(r.labelRes)) }, modifier = Modifier.height(48.dp))
-        }
-    }
+    val haptics = app.fuellog.ui.common.rememberHaptics()
+    val names = TimeRange.entries.associateWith { stringResource(it.labelRes) }
+    app.fuellog.ui.common.GlidePills(TimeRange.entries, selected, { names.getValue(it) }, onSelect, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), fillWidth = true)
 }
 
 @Composable
 private fun HeroCard(stats: VehicleStats) {
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().padding(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(if (stats.dual != null) R.string.dual_avg_mileage else R.string.dash_avg_mileage), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                app.fuellog.ui.common.RollingText(
                     stats.average?.let { Fmt.mileage(it, stats.fuel) } ?: "—",
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(16.dp))
                 if (stats.average != null) ExactTag(stats.averageExact)
             }
             Text(
@@ -234,7 +232,7 @@ fun ExactTag(exact: Boolean) {
 
 @Composable
 private fun NextRefuelCard(nr: NextRefuel, fuel: FuelType, currency: String) {
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
@@ -243,7 +241,7 @@ private fun NextRefuelCard(nr: NextRefuel, fuel: FuelType, currency: String) {
                 stringResource(if (nr.untilLight) R.string.dash_fuel_light_expected else if (fuel == FuelType.CNG) R.string.dual_plan_cng else R.string.dash_plan_refuel),
                 style = MaterialTheme.typography.labelLarge,
             )
-            Text(Fmt.kmWhole(nr.atOdometer), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            app.fuellog.ui.common.RollingText(Fmt.kmWhole(nr.atOdometer), MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold))
             Text(nextRefuelDetail(nr, fuel, currency), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -258,10 +256,11 @@ fun nextRefuelDetail(nr: NextRefuel, fuel: FuelType, currency: String): String =
 private fun StatGrid(s: DashboardState, stats: VehicleStats, currency: String) {
     val d = stats.dual
     val tiles = listOfNotNull(
-        stringResource(R.string.dash_stat_run_cost_km) to (s.runningCostPerKm?.let { Fmt.perKm(currency, it) } ?: "—"),
+        app.fuellog.domain.Units.swap(stringResource(R.string.dash_stat_run_cost_km)) to (s.runningCostPerKm?.let { Fmt.perKm(currency, it) } ?: "—"),
         stringResource(R.string.dash_stat_other_expenses) to Fmt.moneyWhole(currency, s.otherTotal),
+        if (s.received > 0) stringResource(R.string.dash_stat_received) to Fmt.moneyWhole(currency, s.received) else null,
         stringResource(R.string.dash_stat_latest_mileage) to (stats.latest?.let { if (stats.latestExact) Fmt.mileage(it, stats.fuel) else stringResource(R.string.dash_latest_est, Fmt.mileage(it, stats.fuel)) } ?: "—"),
-        stringResource(R.string.dash_stat_fuel_cost_km) to (stats.fuelCostPerKm?.let { Fmt.perKm(currency, it) } ?: "—"),
+        app.fuellog.domain.Units.swap(stringResource(R.string.dash_stat_fuel_cost_km)) to (stats.fuelCostPerKm?.let { Fmt.perKm(currency, it) } ?: "—"),
         stringResource(R.string.dash_stat_spent_fuel) to Fmt.moneyWhole(currency, stats.totalSpent),
         stringResource(R.string.dash_stat_fuel_bought) to Fmt.quantity(s.entries, s.vehicle!!),
         d?.let { stringResource(R.string.dual_cng_cost_km) to (it.cngCostPerKm?.let { c -> Fmt.perKm(currency, c) } ?: "—") },
@@ -277,18 +276,20 @@ private fun StatGrid(s: DashboardState, stats: VehicleStats, currency: String) {
         stringResource(R.string.dash_stat_worst_mileage) to (stats.worst?.let { Fmt.mileage(it, stats.fuel) } ?: "—"),
         stringResource(R.string.dash_stat_since_refuel) to (stats.lastEntryTime?.let { daysAgo(it) } ?: "—"),
     )
+    GlassCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         tiles.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { (label, value) ->
                     Column(Modifier.weight(1f)) {
                         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(value, style = MaterialTheme.typography.titleMedium)
+                        app.fuellog.ui.common.RollingText(value, MaterialTheme.typography.titleMedium)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+    }
     }
 }
 
@@ -305,8 +306,8 @@ private fun EmptyChart(text: String) {
 
 @Composable
 private fun MileageChart(stats: VehicleStats, color: androidx.compose.ui.graphics.Color) {
-    val line = stats.estimatePoints.map { TimePoint(it.time, it.kmpl) }
-    val dots = stats.exactSegments.map { TimePoint(it.endTime, it.kmpl) }
+    val line = stats.estimatePoints.map { TimePoint(it.time, app.fuellog.domain.Units.effFor(it.kmpl, stats.fuel)) }
+    val dots = stats.exactSegments.map { TimePoint(it.endTime, app.fuellog.domain.Units.effFor(it.kmpl, stats.fuel)) }
     val dotColor = MaterialTheme.colorScheme.onSurface
     LocalConfiguration.current
     val res = LocalContext.current.resources
@@ -316,7 +317,7 @@ private fun MileageChart(stats: VehicleStats, color: androidx.compose.ui.graphic
 
     ChartCard(
         title = stringResource(R.string.dash_mileage_title),
-        subtitle = stringResource(if (stats.fuel == FuelType.CNG) R.string.dual_km_per_kg else R.string.dash_km_per_litre),
+        subtitle = if (stats.fuel == FuelType.CNG) app.fuellog.domain.Units.swap(stringResource(R.string.dual_km_per_kg)) else app.fuellog.domain.Units.swap(stringResource(R.string.dash_km_per_litre)),
         table = table,
         legend = if (line.isNotEmpty() && dots.isNotEmpty()) ({
             Legend(
@@ -328,8 +329,8 @@ private fun MileageChart(stats: VehicleStats, color: androidx.compose.ui.graphic
         if (line.size + dots.size < 2) EmptyChart(stringResource(R.string.dash_needs_more))
         else TimeChart(
             line = line, dots = dots, lineColor = color, dotColor = dotColor,
-            reference = stats.average, referenceLabel = stats.average?.let { stringResource(R.string.dash_ref_avg, Fmt.mileage(it, stats.fuel)) },
-            tip = { p, exact -> res.getString(if (exact) R.string.dash_tip_exact else R.string.dash_tip_est, Fmt.axisDate(p.time), Fmt.mileage(p.value, stats.fuel)) },
+            reference = stats.average?.let { app.fuellog.domain.Units.effFor(it, stats.fuel) }, referenceLabel = stats.average?.let { stringResource(R.string.dash_ref_avg, Fmt.mileage(it, stats.fuel)) },
+            tip = { p, exact -> res.getString(if (exact) R.string.dash_tip_exact else R.string.dash_tip_est, Fmt.axisDate(p.time), Fmt.mileageShown(p.value, stats.fuel)) },
             description = stats.average?.let { stringResource(R.string.dash_mileage_desc_avg, Fmt.mileage(it, stats.fuel)) } ?: stringResource(R.string.dash_mileage_desc_none),
         )
     }
@@ -382,7 +383,7 @@ private fun ExpenseCategories(expenses: List<Expense>, currency: String, color: 
         subtitle = stringResource(R.string.dash_cat_total, Fmt.moneyWhole(currency, byCat.sumOf { it.second })),
         table = byCat.map { stringResource(it.first.labelRes) to Fmt.money(currency, it.second) },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             byCat.forEach { (cat, amount) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(cat.labelRes), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(110.dp), maxLines = 1)
@@ -416,9 +417,9 @@ private fun DistanceChart(months: List<MonthTotals>, color: androidx.compose.ui.
         if (shown.isEmpty() || shown.all { it.km == 0.0 }) EmptyChart(stringResource(R.string.dash_needs_two))
         else ColumnChart(
             labels = shown.map { Fmt.monthAxis(it.month) },
-            values = shown.map { it.km },
+            values = shown.map { app.fuellog.domain.Units.dist(it.km) },
             color = color,
-            valueLabel = { Fmt.km(it) },
+            valueLabel = { Fmt.distShown(it) },
             tip = { i -> "${Fmt.month(shown[i].month)} · ${Fmt.km(shown[i].km)}" },
             description = stringResource(R.string.dash_distance_desc, Fmt.km(shown.last().km)),
         )
@@ -427,18 +428,18 @@ private fun DistanceChart(months: List<MonthTotals>, color: androidx.compose.ui.
 
 @Composable
 private fun PriceChart(entries: List<FuelEntry>, fuel: FuelType, named: Boolean, currency: String, color: androidx.compose.ui.graphics.Color) {
-    val pts = entries.sortedBy { it.dateTime }.map { TimePoint(it.dateTime, it.pricePerUnit) }
+    val pts = entries.sortedBy { it.dateTime }.map { TimePoint(it.dateTime, app.fuellog.domain.Units.priceFor(it.pricePerUnit, fuel)) }
     ChartCard(
         title = stringResource(R.string.dash_price_title) + if (named) " · " + stringResource(fuel.labelRes) else "",
-        subtitle = stringResource(if (fuel == FuelType.CNG) R.string.dual_per_kg else R.string.dash_per_litre),
+        subtitle = if (fuel == FuelType.CNG) stringResource(R.string.dual_per_kg) else app.fuellog.domain.Units.swap(stringResource(R.string.dash_per_litre)),
         table = entries.sortedByDescending { it.dateTime }.map { Fmt.date(it.dateTime) to Fmt.price(currency, it.pricePerUnit, fuel) },
     ) {
         if (pts.size < 2) EmptyChart(stringResource(R.string.dash_needs_two))
         else TimeChart(
             line = pts, dots = emptyList(), lineColor = color, dotColor = color,
             reference = null, referenceLabel = null,
-            tip = { p, _ -> "${Fmt.axisDate(p.time)} · ${Fmt.price(currency, p.value, fuel)}" },
-            description = stringResource(R.string.dash_price_desc, Fmt.price(currency, pts.last().value, fuel)),
+            tip = { p, _ -> "${Fmt.axisDate(p.time)} · ${Fmt.priceShown(currency, p.value, fuel)}" },
+            description = stringResource(R.string.dash_price_desc, Fmt.priceShown(currency, pts.last().value, fuel)),
         )
     }
 }

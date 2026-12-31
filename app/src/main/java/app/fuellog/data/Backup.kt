@@ -34,6 +34,9 @@ data class BackupData(
     val expenses: List<Expense> = emptyList(),
     val reminders: List<Reminder> = emptyList(),
     val documents: List<VehicleDocument> = emptyList(),
+    /** Odometer readings and parts: added in 1.4.0. Older apps skip these lists and keep everything else. */
+    val readings: List<OdometerReading> = emptyList(),
+    val parts: List<Part> = emptyList(),
     val schema: Int = if (vehicles.any { it.isDual }) DUAL_FUEL_SCHEMA else 2,
 ) {
     companion object {
@@ -145,9 +148,9 @@ object Csv {
     }
 
     fun expenses(expenses: List<Expense>, vehicles: Map<String, Vehicle>): String = buildString {
-        appendLine(row("vehicle", "date", "category", "amount", "odometer_km", "note", "entered_by"))
+        appendLine(row("vehicle", "date", "category", "amount", "odometer_km", "note", "entered_by", "payment", "tag"))
         expenses.filter { it.deletedAt == null }.sortedWith(compareBy({ vehicles[it.vehicleId]?.name }, { it.date })).forEach { e ->
-            appendLine(row(vehicles[e.vehicleId]?.name, date(e.date), e.category.label, num(e.amount, 2), e.odometer?.let { num(it, 1) }, e.note, e.enteredByName))
+            appendLine(row(vehicles[e.vehicleId]?.name, date(e.date), e.category.label, num(e.amount, 2), e.odometer?.let { num(it, 1) }, e.note, e.enteredByName, e.paymentMethod?.label, e.tag))
         }
     }
 }

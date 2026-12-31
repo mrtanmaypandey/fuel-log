@@ -153,11 +153,65 @@ interface DocumentDao {
     suspend fun deleteAll()
 }
 
+@Dao
+interface OdometerReadingDao {
+    @Query("SELECT * FROM odometer_readings WHERE deletedAt IS NULL ORDER BY date DESC")
+    fun observeAll(): Flow<List<OdometerReading>>
+
+    @Query("SELECT * FROM odometer_readings WHERE vehicleId = :vehicleId AND deletedAt IS NULL")
+    suspend fun listForVehicle(vehicleId: String): List<OdometerReading>
+
+    @Query("SELECT MAX(odometer) FROM odometer_readings WHERE vehicleId = :vehicleId AND deletedAt IS NULL")
+    suspend fun maxOdometer(vehicleId: String): Double?
+
+    @Upsert
+    suspend fun upsert(r: OdometerReading)
+
+    @Query("SELECT * FROM odometer_readings")
+    suspend fun everything(): List<OdometerReading>
+
+    @Upsert
+    suspend fun upsertAll(rows: List<OdometerReading>)
+
+    @Query("DELETE FROM odometer_readings")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface PartDao {
+    @Query("SELECT * FROM parts WHERE deletedAt IS NULL ORDER BY fittedDate DESC")
+    fun observeAll(): Flow<List<Part>>
+
+    @Query("SELECT * FROM parts WHERE deletedAt IS NULL")
+    suspend fun listAll(): List<Part>
+
+    @Query("SELECT * FROM parts WHERE id = :id")
+    suspend fun get(id: String): Part?
+
+    @Upsert
+    suspend fun upsert(p: Part)
+
+    @Query("SELECT * FROM parts")
+    suspend fun everything(): List<Part>
+
+    @Upsert
+    suspend fun upsertAll(rows: List<Part>)
+
+    @Query("DELETE FROM parts")
+    suspend fun deleteAll()
+}
+
 @Database(
-    entities = [Vehicle::class, FuelEntry::class, Expense::class, Reminder::class, VehicleDocument::class],
-    version = 4,
+    entities = [
+        Vehicle::class, FuelEntry::class, Expense::class, Reminder::class, VehicleDocument::class,
+        OdometerReading::class, Part::class,
+    ],
+    version = 5,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    // 4 -> 5 only adds tables (odometer readings, parts) and nullable columns, so existing rows are untouched.
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5),
+    ],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun vehicles(): VehicleDao
@@ -165,4 +219,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun expenses(): ExpenseDao
     abstract fun reminders(): ReminderDao
     abstract fun documents(): DocumentDao
+    abstract fun readings(): OdometerReadingDao
+    abstract fun parts(): PartDao
 }

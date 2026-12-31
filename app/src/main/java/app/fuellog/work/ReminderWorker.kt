@@ -1,5 +1,9 @@
 package app.fuellog.work
 
+import app.fuellog.ui.reminders.warrantyText
+import app.fuellog.ui.reminders.partLifeText
+import app.fuellog.ui.reminders.partName
+import app.fuellog.domain.Parts
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -76,6 +80,30 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             else if (d.type == DocumentType.OTHER) d.displayName else L.getString(d.type.labelRes)
             post(ctx, key, L.getString(R.string.rem_notif_title, v.name, name), text)
             sent.edit().putBoolean(key, true).apply()
+        }
+
+        // Parts: once when a part reaches the end of its usual life, and at 30 / 7 / 0 days before its warranty ends.
+        repo.allPartsNow().filter { it.replacedAt == null }.forEach { p ->
+            val v = vehicles[p.vehicleId] ?: return@forEach
+            val st = Parts.state(p, repo.currentOdometer(v), today)
+            val name = partName(L, p)
+            if (st.status != DueStatus.OK) {
+                val key = "p:${p.id}:${p.fittedDate}:${st.status}"
+                if (!sent.contains(key)) {
+                    val text = partLifeText(L, st) ?: L.getString(R.string.part_past_life)
+                    post(ctx, key, L.getString(R.string.rem_notif_title, v.name, name), text)
+                    sent.edit().putBoolean(key, true).apply()
+                }
+            }
+            val w = st.warrantyDaysLeft
+            val milestone = when { w == null || w < 0 -> null; w == 0L -> 0L; w <= 7 -> 7L; w <= 30 -> 30L; else -> null }
+            if (milestone != null) {
+                val key = "w:${p.id}:${p.warrantyUntil}:$milestone"
+                if (!sent.contains(key)) {
+                    post(ctx, key, L.getString(R.string.rem_notif_title, v.name, name), warrantyText(L, p, st)!!)
+                    sent.edit().putBoolean(key, true).apply()
+                }
+            }
         }
         return Result.success()
     }

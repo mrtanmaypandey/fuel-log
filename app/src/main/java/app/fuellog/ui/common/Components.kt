@@ -64,6 +64,7 @@ fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Uni
             }
         },
         actions = { actions() },
+        colors = clearTopBar(),
     )
 }
 
@@ -80,6 +81,7 @@ fun NumberField(
     highlighted: Boolean = false,
 ) {
     OutlinedTextField(
+        colors = app.fuellog.ui.theme.glassFieldColors(),
         value = value,
         onValueChange = { new -> if (new.count { it == '.' || it == ',' } <= 1 && new.all { it.isDigit() || it == '.' || it == ',' }) onValueChange(new) },
         label = { Text(label) },
@@ -107,7 +109,7 @@ fun Tag(text: String, container: Color = MaterialTheme.colorScheme.secondaryCont
         text,
         style = MaterialTheme.typography.labelSmall,
         color = content,
-        modifier = Modifier.background(container, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier = Modifier.background(container, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
 
@@ -119,17 +121,17 @@ fun EntryRow(entry: FuelEntry, vehicle: Vehicle, currency: String, showDistance:
         modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(Fmt.shortDate(entry.dateTime) + if (vehicle.isDual) "  ·  " + stringResource(fuel.labelRes) else "", style = MaterialTheme.typography.titleSmall)
             Text(
-                "${Fmt.km(entry.odometer)}" + (showDistance?.takeIf { it > 0 || !vehicle.isDual }?.let { "  ·  +${Fmt.kmPlain(it)} km" } ?: ""),
+                "${Fmt.km(entry.odometer)}" + (showDistance?.takeIf { it > 0 || !vehicle.isDual }?.let { "  ·  +${Fmt.km(it)}" } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.main_entry_by, entry.enteredByName),
                     style = MaterialTheme.typography.labelSmall,
@@ -139,7 +141,7 @@ fun EntryRow(entry: FuelEntry, vehicle: Vehicle, currency: String, showDistance:
                 if (entry.isFuelLightOn) Tag(stringResource(R.string.main_tag_light_on))
             }
         }
-        Spacer(Modifier.size(12.dp))
+        Spacer(Modifier.size(16.dp))
         Column(horizontalAlignment = Alignment.End) {
             Text(Fmt.money(currency, entry.amount), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -162,3 +164,11 @@ fun distancesSincePrevious(newestFirst: List<FuelEntry>): Map<String, Double> {
     newestFirst.zipWithNext { newer, older -> map[newer.id] = newer.odometer - older.odometer }
     return map
 }
+
+/** Top bars are clear: the ambient light and the glass below show through. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun clearTopBar() = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+    scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+)

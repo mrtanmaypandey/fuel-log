@@ -1,5 +1,6 @@
 package app.fuellog
 
+import androidx.compose.foundation.layout.fillMaxSize
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Bundle
@@ -75,6 +76,8 @@ class MainActivity : ComponentActivity() {
         })
         setContent {
             val ownTheme by (application as FuelLogApp).repo.prefs.theme.collectAsState()
+            val glassOn by (application as FuelLogApp).repo.prefs.glass.collectAsState()
+            val ambientOn by (application as FuelLogApp).repo.prefs.ambient.collectAsState()
             val themeMode = carDark?.let { if (it) "dark" else "light" } ?: ownTheme
             // Status and navigation bar icons follow the app's theme, not only the phone's.
             val dark = when (themeMode) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
@@ -84,14 +87,23 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            FuelLogTheme(themeMode) {
+            FuelLogTheme(themeMode, glass = glassOn, ambient = ambientOn) {
                 val nav = rememberNavController()
                 // The page opened from the car home screen. Leaving it returns there instead of to this app's first page.
                 var carEntry by rememberSaveable { mutableStateOf<String?>(null) }
                 val back: () -> Unit = {
                     if (carEntry != null && nav.currentBackStackEntry?.id == carEntry) finish() else nav.popBackStack()
                 }
-                NavHost(nav, startDestination = "home") {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                app.fuellog.ui.theme.AmbientBackground()
+                // Screens are glass over one shared light; fade one out before the next fades in so they never overlap.
+                NavHost(
+                    nav, startDestination = "home",
+                    enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, delayMillis = 90)) },
+                    exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90)) },
+                    popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, delayMillis = 90)) },
+                    popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90)) },
+                ) {
                     composable("home") {
                         HomeScreen(
                             onAddVehicle = { nav.navigate("vehicle") },
@@ -105,6 +117,7 @@ class MainActivity : ComponentActivity() {
                             onCompare = { nav.navigate("compare") },
                             onAddExpense = { nav.navigate("expense/$it") },
                             onReminders = { nav.navigate("reminders/$it") },
+                            onCustomise = { nav.navigate("tiles") },
                         )
                     }
                     composable(
@@ -170,8 +183,25 @@ class MainActivity : ComponentActivity() {
                             onAddDocument = { nav.navigate("document/$vehicleId") },
                             onEditDocument = { nav.navigate("document/$vehicleId?id=$it") },
                             onLogCost = { title, odo -> nav.navigate("expense/$vehicleId?cat=SERVICE&note=${Uri.encode(title)}&odo=${odo}") },
+                            onAddPart = { nav.navigate("part/$vehicleId") },
+                            onEditPart = { nav.navigate("part/$vehicleId?id=$it") },
                         )
                     }
+                    composable(
+                        PART_ROUTE,
+                        arguments = listOf(
+                            navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+                            navArgument("replace") { type = NavType.BoolType; defaultValue = false },
+                        ),
+                    ) { entry ->
+                        val vehicleId = entry.arguments!!.getString("vehicleId")!!
+                        app.fuellog.ui.reminders.PartEditScreen(
+                            vehicleId, entry.arguments?.getString("id"), entry.arguments!!.getBoolean("replace"),
+                            onReplace = { id -> nav.navigate("part/$vehicleId?id=$id&replace=true") { popUpTo(PART_ROUTE) { inclusive = true } } },
+                            onDone = back,
+                        )
+                    }
+                    composable("tiles") { app.fuellog.ui.home.CustomiseHomeScreen(onBack = back) }
                     composable(
                         "reminder/{vehicleId}?id={id}",
                         arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
@@ -199,6 +229,7 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("sync") { app.fuellog.ui.sync.SyncScreen(onBack = back) }
                 }
+                }
                 val current by nav.currentBackStackEntryAsState()
                 BackHandler(enabled = carEntry != null && current?.id == carEntry) { finish() }
                 LaunchedEffect(carPage) {
@@ -222,3 +253,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private const val PART_ROUTE = "part/{vehicleId}?id={id}&replace={replace}"

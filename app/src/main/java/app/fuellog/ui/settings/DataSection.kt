@@ -1,5 +1,7 @@
 package app.fuellog.ui.settings
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -215,7 +217,7 @@ fun DataSection(onSync: () -> Unit, onImport: () -> Unit, sectionTitle: @Composa
     }
 
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         sectionTitle(stringResource(R.string.settings_section_backup))
         Text(stringResource(R.string.settings_backup_hint), style = MaterialTheme.typography.bodySmall, color = muted)
         Button(stringResource(R.string.settings_backup_now)) { backupLauncher.launch(BackupCodec.fileName("fuellog-backup", "json")) }
@@ -270,11 +272,12 @@ fun DataSection(onSync: () -> Unit, onImport: () -> Unit, sectionTitle: @Composa
                     Text(stringResource(R.string.settings_restore_safety), style = MaterialTheme.typography.bodySmall, color = muted)
                 }
             },
-            confirmButton = { TextButton(onClick = { vm.restore(d.data, replace = false) }) { Text(stringResource(R.string.settings_merge)) } },
-            dismissButton = {
-                Column {
-                    TextButton(onClick = { vm.restore(d.data, replace = true) }) { Text(stringResource(R.string.settings_replace), color = MaterialTheme.colorScheme.error) }
-                    TextButton(onClick = vm::dismiss) { Text(stringResource(R.string.action_cancel)) }
+            // Restoring changes everything on this phone, so both choices need a hold.
+            confirmButton = {
+                Column(Modifier.widthIn(min = 224.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    app.fuellog.ui.common.HoldToConfirm(stringResource(R.string.settings_merge), { vm.restore(d.data, replace = false) }, Modifier.fillMaxWidth())
+                    app.fuellog.ui.common.HoldToConfirm(stringResource(R.string.settings_replace), { vm.restore(d.data, replace = true) }, Modifier.fillMaxWidth(), tone = app.fuellog.ui.common.HoldTone.Danger)
+                    TextButton(onClick = vm::dismiss, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.action_cancel)) }
                 }
             },
         )
@@ -293,7 +296,7 @@ fun DataSection(onSync: () -> Unit, onImport: () -> Unit, sectionTitle: @Composa
 
 @Composable
 private fun Button(text: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(text) }
+    app.fuellog.ui.theme.GlassButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(text) }
 }
 
 @Composable
@@ -307,6 +310,7 @@ private fun CodeDialog(title: String, hint: String, wrong: Boolean, onDismiss: (
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(hint, style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = code, onValueChange = { code = it }, singleLine = true,
                     label = { Text(stringResource(R.string.settings_code_label, SyncCrypto.MIN_CODE_LENGTH)) },
                     isError = wrong,

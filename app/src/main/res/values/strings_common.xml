@@ -33,4 +33,21 @@
     <string name="action_add">Add</string>
     <string name="action_table">Table</string>
     <string name="action_chart">Chart</string>
+    <string name="expense_challan">Challan</string>
+    <string name="expense_fastag">FASTag</string>
+    <string name="expense_income">Money received</string>
+    <string name="pay_upi">UPI</string>
+    <string name="pay_cash">Cash</string>
+    <string name="pay_card">Card</string>
+    <string name="pay_fastag">FASTag</string>
+    <string name="pay_other">Other</string>
+    <string name="part_battery">Battery</string>
+    <string name="part_tyres">Tyres</string>
+    <string name="part_brake_pads">Brake pads</string>
+    <string name="part_wipers">Wiper blades</string>
+    <string name="part_clutch">Clutch plate</string>
+    <string name="part_spark_plugs">Spark plugs</string>
+    <string name="part_air_filter">Air filter</string>
+    <string name="part_belt_chain">Drive belt / chain</string>
+    <string name="part_other">Other</string>
 </resources>

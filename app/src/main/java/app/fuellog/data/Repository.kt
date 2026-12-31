@@ -27,10 +27,10 @@ class Prefs(context: Context) {
         sp.edit().putString(KEY_DEVICE_NAME, clean).apply()
     }
 
-    private val _currency = MutableStateFlow(sp.getString(KEY_CURRENCY, null) ?: localCurrency())
+    private val _currency = MutableStateFlow(sp.getString(KEY_CURRENCY, null) ?: "₹")
     val currency: StateFlow<String> = _currency
     fun setCurrency(symbol: String) {
-        val clean = symbol.trim().ifEmpty { localCurrency() }
+        val clean = symbol.trim().ifEmpty { "₹" }
         _currency.value = clean
         sp.edit().putString(KEY_CURRENCY, clean).apply()
     }
@@ -39,6 +39,29 @@ class Prefs(context: Context) {
     private val _theme = MutableStateFlow(sp.getString(KEY_THEME, null) ?: "system")
     val theme: StateFlow<String> = _theme
     fun setTheme(v: String) { _theme.value = v; sp.edit().putString(KEY_THEME, v).apply() }
+
+    /** Liquid Glass: see-through layered panels. Off gives plain solid cards. */
+    private val _glass = MutableStateFlow(sp.getBoolean("glass", true))
+    val glass: StateFlow<Boolean> = _glass
+    fun setGlass(v: Boolean) { _glass.value = v; sp.edit().putBoolean("glass", v).apply() }
+
+    /** Ambient light: the soft coloured glow behind every screen. */
+    private val _ambient = MutableStateFlow(sp.getBoolean("ambient", true))
+    val ambient: StateFlow<Boolean> = _ambient
+    fun setAmbient(v: Boolean) { _ambient.value = v; sp.edit().putBoolean("ambient", v).apply() }
+
+    /** Distances in miles instead of km. Stored data stays in km. */
+    private val _miles = MutableStateFlow(sp.getBoolean("miles", false).also { app.fuellog.domain.Units.miles = it })
+    val miles: StateFlow<Boolean> = _miles
+    fun setMiles(v: Boolean) { _miles.value = v; app.fuellog.domain.Units.miles = v; sp.edit().putBoolean("miles", v).apply() }
+
+    /** Fuel volume when using miles: litres, US gallons or UK gallons. Stored data stays in litres. */
+    private val _volume = MutableStateFlow(
+        (sp.getString("volume", null)?.let { n -> app.fuellog.domain.Units.Volume.entries.firstOrNull { it.name == n } } ?: app.fuellog.domain.Units.Volume.LITRE)
+            .also { app.fuellog.domain.Units.volume = it },
+    )
+    val volume: StateFlow<app.fuellog.domain.Units.Volume> = _volume
+    fun setVolume(v: app.fuellog.domain.Units.Volume) { _volume.value = v; app.fuellog.domain.Units.volume = v; sp.edit().putString("volume", v.name).apply() }
 
     /** App language: "" follows the phone, otherwise a language tag such as "en" or "hi". */
     var language: String
@@ -54,6 +77,16 @@ class Prefs(context: Context) {
         get() = sp.getLong(KEY_AUTO_LAST, 0L)
         set(v) = sp.edit().putLong(KEY_AUTO_LAST, v).apply()
 
+    /** Payment method last used for an expense, offered first next time. */
+    var lastPayment: String?
+        get() = sp.getString("lastPayment", null)
+        set(v) { sp.edit().putString("lastPayment", v).apply() }
+
+    /** Home tiles in order, "ID" for half width or "ID:F" for full width; null means the default layout. */
+    private val _homeTiles = MutableStateFlow(sp.getString("homeTiles", null))
+    val homeTiles: StateFlow<String?> = _homeTiles
+    fun setHomeTiles(v: String?) { _homeTiles.value = v; sp.edit().putString("homeTiles", v).apply() }
+
     var selectedVehicleId: String?
         get() = sp.getString(KEY_SELECTED, null)
         set(v) = sp.edit().putString(KEY_SELECTED, v).apply()
@@ -65,11 +98,6 @@ class Prefs(context: Context) {
         const val KEY_DEVICE_ID = "deviceId"
         const val KEY_DEVICE_NAME = "deviceName"
         const val KEY_CURRENCY = "currency"
-
-        /** The currency of the country set on this device, until another is chosen in Settings. */
-        fun localCurrency(): String = runCatching {
-            java.util.Currency.getInstance(java.util.Locale.getDefault()).symbol
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "₹"
         const val KEY_SELECTED = "selectedVehicle"
         const val KEY_AUTO_FOLDER = "autoBackupFolder"
         const val KEY_AUTO_LAST = "autoBackupLast"
@@ -209,11 +237,55 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
         db.documents().upsert(d.copy(deletedAt = now, updatedAt = now, deviceId = prefs.deviceId))
     }
 
-    /** Latest known odometer reading for a vehicle: from refuels, expenses with a reading, or the start. */
+    /** Latest known odometer reading for a vehicle: from refuels, expenses, odometer updates, or the start. */
     suspend fun currentOdometer(v: Vehicle): Double {
         val fuel = db.fuel().maxOdometer(v.id) ?: 0.0
         val expense = db.expenses().maxOdometer(v.id) ?: 0.0
-        return maxOf(v.startOdometer, fuel, expense)
+        val reading = db.readings().maxOdometer(v.id) ?: 0.0
+        return maxOf(v.startOdometer, fuel, expense, reading)
+    }
+
+    // ---- Odometer updates between refuels ----
+    fun readings(): Flow<List<OdometerReading>> = db.readings().observeAll()
+    suspend fun readingsFor(vehicleId: String): List<OdometerReading> = db.readings().listForVehicle(vehicleId)
+
+    suspend fun saveReading(vehicleId: String, odometer: Double, date: Long = System.currentTimeMillis()) {
+        val now = System.currentTimeMillis()
+        db.readings().upsert(OdometerReading(UUID.randomUUID().toString(), vehicleId, date, odometer, now, now, null, prefs.deviceId))
+        onDataChanged()
+    }
+
+    // ---- Parts and warranty ----
+    fun parts(): Flow<List<Part>> = db.parts().observeAll()
+    suspend fun part(id: String): Part? = db.parts().get(id)
+    suspend fun allPartsNow(): List<Part> = db.parts().listAll()
+
+    suspend fun savePart(p: Part) {
+        val now = System.currentTimeMillis()
+        val isNew = p.id.isEmpty()
+        db.parts().upsert(
+            p.copy(
+                id = if (isNew) UUID.randomUUID().toString() else p.id,
+                createdAt = if (isNew) now else p.createdAt,
+                updatedAt = now, deviceId = prefs.deviceId,
+            )
+        )
+        onDataChanged()
+    }
+
+    /** Marks [old] replaced on [date] and fits [replacement] (same kind) in its place. */
+    suspend fun replacePart(old: Part, replacement: Part) {
+        val now = System.currentTimeMillis()
+        db.withTransaction {
+            db.parts().upsert(old.copy(replacedAt = replacement.fittedDate, updatedAt = now, deviceId = prefs.deviceId))
+            db.parts().upsert(replacement.copy(id = UUID.randomUUID().toString(), replacedAt = null, createdAt = now, updatedAt = now, deviceId = prefs.deviceId))
+        }
+        onDataChanged()
+    }
+
+    suspend fun deletePart(p: Part) {
+        val now = System.currentTimeMillis()
+        db.parts().upsert(p.copy(deletedAt = now, updatedAt = now, deviceId = prefs.deviceId))
     }
 
     // ---- Backup, restore, sync files ----
@@ -227,6 +299,8 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
         expenses = db.expenses().everything(),
         reminders = db.reminders().everything(),
         documents = db.documents().everything(),
+        readings = db.readings().everything(),
+        parts = db.parts().everything(),
     )
 
     /** Newest version of each record wins. Returns what changed. */
@@ -237,12 +311,17 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
             val e = Merge.plan(db.expenses().everything(), data.expenses, { it.id }, { it.updatedAt }, { it.deletedAt })
             val r = Merge.plan(db.reminders().everything(), data.reminders, { it.id }, { it.updatedAt }, { it.deletedAt })
             val d = Merge.plan(db.documents().everything(), data.documents, { it.id }, { it.updatedAt }, { it.deletedAt })
+            val o = Merge.plan(db.readings().everything(), data.readings, { it.id }, { it.updatedAt }, { it.deletedAt })
+            val p = Merge.plan(db.parts().everything(), data.parts, { it.id }, { it.updatedAt }, { it.deletedAt })
+            db.readings().upsertAll(o.toWrite)
+            db.parts().upsertAll(p.toWrite)
             db.vehicles().upsertAll(v.toWrite)
             db.fuel().upsertAll(f.toWrite)
             db.expenses().upsertAll(e.toWrite)
             db.reminders().upsertAll(r.toWrite)
             db.documents().upsertAll(d.toWrite)
-            MergeReport(v.count, f.count, e.count, r.count + d.count)
+            // Parts are reported with reminders and documents; odometer updates are too small to mention.
+            MergeReport(v.count, f.count, e.count, r.count + d.count + p.count)
         }
         onDataChanged()
         return report
@@ -253,11 +332,14 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
         db.withTransaction {
             db.vehicles().deleteAll(); db.fuel().deleteAll(); db.expenses().deleteAll()
             db.reminders().deleteAll(); db.documents().deleteAll()
+            db.readings().deleteAll(); db.parts().deleteAll()
             db.vehicles().upsertAll(data.vehicles)
             db.fuel().upsertAll(data.fuelEntries)
             db.expenses().upsertAll(data.expenses)
             db.reminders().upsertAll(data.reminders)
             db.documents().upsertAll(data.documents)
+            db.readings().upsertAll(data.readings)
+            db.parts().upsertAll(data.parts)
         }
         prefs.selectedVehicleId = null
         onDataChanged()

@@ -1,5 +1,6 @@
 package app.fuellog.ui.dashboard
 
+import app.fuellog.ui.theme.GlassCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,7 +94,7 @@ fun CompareScreen(onBack: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val c = s.currency
 
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.dash_compare_title), onBack) }) { padding ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, topBar = { BackTopBar(stringResource(R.string.dash_compare_title), onBack) }) { padding ->
         if (!s.loaded) return@Scaffold
         Centered(Modifier.padding(padding)) {
             LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -103,7 +104,7 @@ fun CompareScreen(onBack: () -> Unit) {
                         s.rows, { it.stats.average }, { r, x -> Fmt.mileage(x, r.stats.fuel) },
                         estimated = { r -> r.stats.average != null && !r.stats.averageExact })
                 }
-                item { Metric(stringResource(R.string.dash_stat_fuel_cost_km), stringResource(R.string.dash_lower_better), s.rows, { it.stats.fuelCostPerKm }, { _, x -> Fmt.perKm(c, x) }) }
+                item { Metric(app.fuellog.domain.Units.swap(stringResource(R.string.dash_stat_fuel_cost_km)), stringResource(R.string.dash_lower_better), s.rows, { it.stats.fuelCostPerKm }, { _, x -> Fmt.perKm(c, x) }) }
                 item {
                     Metric(stringResource(R.string.dash_fuel_spend_month), stringResource(R.string.dash_avg_over_period), s.rows,
                         { r -> r.stats.totalSpent.takeIf { r.stats.entryCount > 0 }?.div(r.months) }, { _, x -> Fmt.moneyWhole(c, x) })
@@ -130,11 +131,10 @@ private fun Metric(
 ) {
     val values = rows.map(value)
     val max = values.filterNotNull().maxOrNull() ?: 0.0
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

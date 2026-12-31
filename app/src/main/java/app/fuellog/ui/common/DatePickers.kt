@@ -41,8 +41,8 @@ fun DateButton(value: Long, onChange: (Long) -> Unit, modifier: Modifier = Modif
     val zone = ZoneId.systemDefault()
     val current = Instant.ofEpochMilli(value).atZone(zone)
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = modifier.height(48.dp)) {
-        Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+    app.fuellog.ui.theme.GlassButton(onClick = { open = true }, modifier = modifier.height(48.dp)) {
+        Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.size(8.dp))
         Text((label?.let { "$it: " } ?: "") + Fmt.date(value))
     }
@@ -74,13 +74,13 @@ fun DateTimeRow(dateTime: Long, onChange: (Long) -> Unit) {
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.weight(1f).height(48.dp)) {
-            Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        app.fuellog.ui.theme.GlassButton(onClick = { pickDate = true }, modifier = Modifier.weight(1f).height(48.dp)) {
+            Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.size(8.dp))
             Text(Fmt.shortDate(dateTime))
         }
-        OutlinedButton(onClick = { pickTime = true }, modifier = Modifier.weight(1f).height(48.dp)) {
+        app.fuellog.ui.theme.GlassButton(onClick = { pickTime = true }, modifier = Modifier.weight(1f).height(48.dp)) {
             Text(Fmt.time(dateTime))
         }
     }

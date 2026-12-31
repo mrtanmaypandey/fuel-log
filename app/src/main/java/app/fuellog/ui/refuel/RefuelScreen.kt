@@ -1,5 +1,7 @@
 package app.fuellog.ui.refuel
 
+import androidx.compose.foundation.layout.widthIn
+import app.fuellog.ui.theme.GlassCard
 import androidx.compose.ui.res.stringResource
 import app.fuellog.R
 import androidx.compose.foundation.layout.Arrangement
@@ -78,12 +80,13 @@ import java.time.ZoneOffset
 fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
     val repository = repo()
     val vm: RefuelViewModel = viewModel { RefuelViewModel(repository, vehicleId, entryId) }
+    val haptics = app.fuellog.ui.common.rememberHaptics()
     val f = vm.form
     val currency by repository.prefs.currency.collectAsState()
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(f.done) { if (f.done) onDone() }
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, 
         topBar = {
             BackTopBar(
                 title = f.vehicle?.let {
@@ -98,10 +101,13 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
             )
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
+            Surface(color = app.fuellog.ui.theme.LocalGlass.current.raised, shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), border = app.fuellog.ui.theme.glassEdge()) {
                 Centered(Modifier.navigationBarsPadding().imePadding()) {
-                    Button(
-                        onClick = vm::save,
+                    // Changing a saved refuel rewrites mileage history: hold to confirm. New ones save on a tap.
+                    if (f.original != null) {
+                        app.fuellog.ui.common.HoldToConfirm(stringResource(R.string.entry_save_changes), { vm.save() }, Modifier.fillMaxWidth().padding(16.dp), enabled = f.loaded)
+                    } else Button(
+                        onClick = { if (vm.save()) haptics.confirm() else haptics.reject() },
                         enabled = f.loaded,
                         modifier = Modifier.fillMaxWidth().padding(16.dp).height(56.dp),
                     ) { Text(stringResource(R.string.entry_refuel_save), style = MaterialTheme.typography.titleMedium) }
@@ -113,7 +119,7 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
         Centered(Modifier.padding(padding)) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (f.vehicle?.isDual == true) {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -131,10 +137,10 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
                 val odo = f.odometerValue
                 val since = if (odo != null && f.lastOdometer != null && odo > f.lastOdometer) odo - f.lastOdometer else null
                 NumberField(
-                    f.odometer, vm::setOdometer, stringResource(R.string.entry_odometer), Modifier.fillMaxWidth(), suffix = "km",
+                    f.odometer, vm::setOdometer, stringResource(R.string.entry_odometer), Modifier.fillMaxWidth(), suffix = app.fuellog.domain.Units.distLabel,
                     supporting = when {
                         f.showErrors && f.odometerError -> stringResource(R.string.entry_odometer_error)
-                        since != null -> stringResource(R.string.entry_odometer_since_last, Fmt.kmPlain(since))
+                        since != null -> app.fuellog.domain.Units.swap(stringResource(R.string.entry_odometer_since_last, Fmt.kmPlain(since)))
                         f.lastOdometer != null -> stringResource(R.string.entry_odometer_last_reading, Fmt.km(f.lastOdometer))
                         else -> stringResource(R.string.entry_odometer_hint)
                     },
@@ -159,22 +165,22 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
                     }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     NumberField(
-                        f.price, { vm.setNumber(Field.PRICE, it) }, stringResource(if (cng) R.string.dual_price_per_kg else R.string.entry_price_per_litre), Modifier.weight(1f),
+                        f.price, { vm.setNumber(Field.PRICE, it) }, if (cng) stringResource(R.string.dual_price_per_kg) else app.fuellog.domain.Units.swap(stringResource(R.string.entry_price_per_litre)), Modifier.weight(1f),
                         prefix = currency, isError = f.showErrors && f.priceError,
                         highlighted = f.computed == Field.PRICE,
                         supporting = if (f.computed == Field.PRICE) stringResource(R.string.entry_calculated) else null,
                     )
                     NumberField(
-                        f.litres, { vm.setNumber(Field.LITRES, it) }, stringResource(if (cng) R.string.dual_kg else R.string.entry_litres), Modifier.weight(1f),
-                        suffix = f.fuel.unit, isError = f.showErrors && f.litresError,
+                        f.litres, { vm.setNumber(Field.LITRES, it) }, if (cng) stringResource(R.string.dual_kg) else app.fuellog.domain.Units.swap(stringResource(R.string.entry_litres)), Modifier.weight(1f),
+                        suffix = if (cng) f.fuel.unit else app.fuellog.domain.Units.volLabel, isError = f.showErrors && f.litresError,
                         highlighted = f.computed == Field.LITRES,
                         supporting = if (f.computed == Field.LITRES) stringResource(R.string.entry_calculated) else null,
                     )
                 }
                 Text(
-                    stringResource(if (cng) R.string.dual_two_of_three_hint else R.string.entry_two_of_three_hint),
+                    if (cng) stringResource(R.string.dual_two_of_three_hint) else app.fuellog.domain.Units.swap(stringResource(R.string.entry_two_of_three_hint)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -204,12 +210,14 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
                 }
 
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = f.station, onValueChange = vm::setStation,
                     label = { Text(stringResource(R.string.entry_station_label)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
+                    colors = app.fuellog.ui.theme.glassFieldColors(),
                     value = f.note, onValueChange = vm::setNote,
                     label = { Text(stringResource(R.string.entry_note_label)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -231,7 +239,7 @@ fun RefuelScreen(vehicleId: String, entryId: String?, onDone: () -> Unit) {
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.entry_refuel_delete_title)) },
             text = { Text(stringResource(R.string.entry_refuel_delete_body)) },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete() }) { Text(stringResource(R.string.action_delete)) } },
+confirmButton = { app.fuellog.ui.common.HoldToConfirm(stringResource(R.string.action_delete), { confirmDelete = false; vm.delete() }, Modifier.widthIn(min = 176.dp), tone = app.fuellog.ui.common.HoldTone.Danger) },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
@@ -246,7 +254,7 @@ private fun CheckRow(title: String, detail: String, checked: Boolean, onChange: 
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(end = 16.dp))
         Column {
             Text(
                 title,
@@ -264,7 +272,9 @@ private fun IssueCard(issue: RefuelIssue, fuel: FuelType, currency: String) {
         is RefuelIssue.BelowStart -> stringResource(R.string.entry_issue_below_start, Fmt.km(issue.startOdometer))
         is RefuelIssue.BelowPrevious -> stringResource(R.string.entry_issue_below_previous, Fmt.date(issue.dateTime), Fmt.km(issue.odometer))
         is RefuelIssue.AboveNext -> stringResource(R.string.entry_issue_above_next, Fmt.date(issue.dateTime), Fmt.km(issue.odometer))
-        is RefuelIssue.OverTank -> stringResource(if (fuel == FuelType.CNG) R.string.dual_over_cylinder else R.string.entry_issue_over_tank, Fmt.quantity(issue.litres, fuel), Fmt.input(issue.capacity, 1))
+        is RefuelIssue.OverTank ->
+            if (fuel == FuelType.CNG) stringResource(R.string.dual_over_cylinder, Fmt.quantity(issue.litres, fuel), Fmt.input(issue.capacity, 1))
+            else app.fuellog.domain.Units.swap(stringResource(R.string.entry_issue_over_tank, Fmt.quantity(issue.litres, fuel), Fmt.inputVol(issue.capacity, 1)))
         is RefuelIssue.PriceJump -> stringResource(R.string.entry_issue_price_jump, issue.percent, Fmt.price(currency, issue.reference, fuel))
         is RefuelIssue.LongGap -> stringResource(R.string.entry_issue_long_gap, Fmt.km(issue.distance), Fmt.km(issue.usual))
     }
@@ -273,10 +283,10 @@ private fun IssueCard(issue: RefuelIssue, fuel: FuelType, currency: String) {
     } else {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)
     }
-    Card(colors = colors, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    GlassCard(colors = colors, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Warning, contentDescription = stringResource(if (issue.blocking) R.string.entry_issue_error_cd else R.string.entry_issue_warning_cd), modifier = Modifier.size(20.dp))
-            Spacer(Modifier.size(10.dp))
+            Spacer(Modifier.size(8.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium)
         }
     }

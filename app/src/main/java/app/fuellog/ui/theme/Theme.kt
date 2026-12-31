@@ -11,7 +11,7 @@ private val Light = lightColorScheme(
     primary = Color(0xFF0E5E5B), onPrimary = Color.White,
     primaryContainer = Color(0xFFBFEDE8), onPrimaryContainer = Color(0xFF00201E),
     secondary = Color(0xFFA35F0A), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFDDB8), onSecondaryContainer = Color(0xFF2C1700),
+    secondaryContainer = Color(0xFFCDEBE7), onSecondaryContainer = Color(0xFF00201E),
     tertiary = Color(0xFF3D5A80), onTertiary = Color.White,
     background = Color(0xFFF7F8F6), onBackground = Color(0xFF191C1B),
     surface = Color(0xFFF7F8F6), onSurface = Color(0xFF191C1B),
@@ -26,7 +26,7 @@ private val Dark = darkColorScheme(
     primary = Color(0xFF7FD6CF), onPrimary = Color(0xFF003734),
     primaryContainer = Color(0xFF00504C), onPrimaryContainer = Color(0xFFBFEDE8),
     secondary = Color(0xFFFFB866), onSecondary = Color(0xFF482900),
-    secondaryContainer = Color(0xFF673D00), onSecondaryContainer = Color(0xFFFFDDB8),
+    secondaryContainer = Color(0xFF1E4744), onSecondaryContainer = Color(0xFFCDEBE7),
     tertiary = Color(0xFFA9C7F0), onTertiary = Color(0xFF0B2F52),
     background = Color(0xFF101413), onBackground = Color(0xFFE0E3E1),
     surface = Color(0xFF101413), onSurface = Color(0xFFE0E3E1),
@@ -62,7 +62,10 @@ object ChartColors {
 }
 
 @Composable
-fun FuelLogTheme(mode: String = "system", content: @Composable () -> Unit) {
+fun FuelLogTheme(mode: String = "system", glass: Boolean = true, ambient: Boolean = true, content: @Composable () -> Unit) {
     val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
-    MaterialTheme(colorScheme = if (dark) Dark else Light, content = content)
+    val scheme = if (dark) Dark else Light
+    androidx.compose.runtime.CompositionLocalProvider(LocalGlass provides glassTokens(dark, glass, ambient, scheme)) {
+        MaterialTheme(colorScheme = if (dark) Dark else Light, typography = AppTypography, content = content)
+    }
 }

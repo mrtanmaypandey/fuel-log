@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.2: home tiles, fuel left, richer expenses, parts and warranty. -->
+<resources>
+    <!-- Home tiles -->
+    <string name="tile_customise">Customise home</string>
+    <string name="tile_customise_body">Choose which tiles the home screen shows, their order, and whether each takes half or the full width.</string>
+    <string name="tile_reset">Reset</string>
+    <string name="tile_half">Half</string>
+    <string name="tile_full">Full</string>
+    <string name="tile_hidden">Hidden</string>
+    <string name="tile_move_up">Move %1$s up</string>
+    <string name="tile_move_down">Move %1$s down</string>
+    <string name="tile_charts">Charts</string>
+    <string name="tile_set_up">Set up</string>
+
+    <string name="tile_fuel_left">Fuel left</string>
+    <string name="tile_about">≈ %1$s</string>
+    <string name="tile_at_least">≥ %1$s</string>
+    <string name="tile_range">%1$s range</string>
+    <string name="tile_fuel_left_empty">Shows after your first refuel.</string>
+    <string name="tile_fuel_left_no_tank">Add the tank size to see a gauge.</string>
+    <string name="tile_fuel_left_basis">Worked out from %1$s on %2$s.</string>
+    <string name="tile_fuel_left_basis_projected">From %1$s on %2$s, plus about %3$s a day since. Update the odometer for an exact figure.</string>
+    <string name="tile_fuel_left_unknown">At least this much: mark a refuel as Tank full or Fuel light on to know exactly.</string>
+    <string name="tile_gauge_cd">Fuel gauge, %1$d%% full</string>
+    <string name="tile_update_odometer">Update odometer</string>
+    <string name="tile_update_body">Enter what the odometer shows now. Fuel left and service reminders update; no refuel is added.</string>
+    <string name="tile_update_field">Odometer now</string>
+    <string name="tile_update_guess">Probably around %1$s</string>
+    <string name="tile_update_last">Last reading: %1$s</string>
+    <string name="tile_update_error">Must be %1$s or more</string>
+
+    <string name="tile_mileage">Mileage</string>
+    <string name="tile_mileage_exact">Measured exactly</string>
+    <string name="tile_mileage_estimate">Estimate</string>
+    <string name="tile_mileage_wait">Shows after a few refuels</string>
+    <string name="tile_mileage_chart_cd">Recent mileage: %1$s</string>
+
+    <string name="tile_month_spend_short">This month\'s spend</string>
+    <string name="tile_month_spend">Spent in %1$s</string>
+    <string name="tile_spend_split">Fuel %1$s · other %2$s</string>
+    <string name="tile_spend_chart_cd">Spend by month: %1$s</string>
+
+    <string name="tile_next_refuel">Next refuel</string>
+    <string name="tile_next_refuel_wait">Shows after a refuel marked Tank full or Fuel light on.</string>
+    <string name="tile_next_refuel_togo">About %1$s to go</string>
+    <string name="tile_next_refuel_now">Due about now</string>
+    <string name="tile_cost_100">%1$s per 100 km, fuel only</string>
+
+    <string name="tile_service">Next service</string>
+    <string name="tile_service_empty">Add a reminder for oil change, service and more.</string>
+    <string name="tile_documents">Documents</string>
+    <string name="tile_documents_empty">Insurance, PUC and RC expiry alerts.</string>
+    <string name="tile_parts">Parts &amp; warranty</string>
+    <string name="tile_parts_empty">Battery, tyres and other parts: their age and warranty.</string>
+
+    <string name="tile_price_short">Fuel price</string>
+    <string name="tile_price">%1$s price</string>
+    <string name="tile_price_up">Up %1$s since %2$s</string>
+    <string name="tile_price_down">Down %1$s since %2$s</string>
+    <string name="tile_price_same">Same as on %1$s</string>
+    <string name="tile_price_chart_cd">Price at recent refuels: %1$s</string>
+
+    <!-- Expenses -->
+    <string name="exp_amount_received">Amount received</string>
+    <string name="exp_income_hint">Money that came in for this vehicle, like a reimbursement or a ride share. It lowers your running cost and is not counted as spending.</string>
+    <string name="exp_paid_with">Paid with</string>
+    <string name="exp_received_by">Received by</string>
+    <string name="exp_tag">Tag (optional)</string>
+    <string name="exp_tag_hint">e.g. Office, Trip to Pune</string>
+    <string name="exp_photo_label">Receipt or job card</string>
+    <string name="exp_has_photo">Has a photo</string>
+    <string name="dash_stat_received">Money received</string>
+
+    <!-- Photos -->
+    <string name="photo_take">Take photo</string>
+    <string name="photo_choose">Choose</string>
+    <string name="photo_remove">Remove</string>
+    <string name="photo_view">Photo, tap to view</string>
+    <string name="photo_on_other_device">The photo was added on another phone and stays there.</string>
+    <string name="photo_private_note">Photos stay on this phone. They are not in backups or sync.</string>
+
+    <!-- Vehicle -->
+    <string name="main_vehicle_tank_hint">Tank size: the full capacity from the manual, reserve included. Reserve: what\'s left when the fuel light comes on.</string>
+    <string name="main_vehicle_bought">Bought on (optional)</string>
+    <string name="main_vehicle_bought_add">Add purchase date</string>
+    <string name="main_vehicle_bought_hint">Lets you mark parts as original, so their age counts from the day you bought it.</string>
+
+    <!-- Parts -->
+    <string name="part_section">Parts &amp; warranty</string>
+    <string name="part_section_subtitle">How old each part is, when it usually needs changing, and when its warranty ends</string>
+    <string name="part_empty">No parts yet. Add the battery and tyres first: they wear out on age as well as distance.</string>
+    <string name="part_add">Add part</string>
+    <string name="part_add_title">Add part</string>
+    <string name="part_edit_title">Edit part</string>
+    <string name="part_replace_title">Replace %1$s</string>
+    <string name="part_replace_body">Enter the new part. The old one moves to Replaced earlier, so its history stays.</string>
+    <string name="part_replace_button">Replace with a new one</string>
+    <string name="part_replace_save">Save new part</string>
+    <string name="part_delete_cd">Delete part</string>
+    <string name="part_delete_q">Delete this part?</string>
+    <string name="part_delete_body">To record that you changed it, use Replace instead; that keeps the history.</string>
+    <string name="part_field_kind">Part</string>
+    <string name="part_field_name">Name</string>
+    <string name="part_field_brand">Brand or model (optional)</string>
+    <string name="part_field_brand_hint">e.g. Amaron 35Ah, MRF ZVTV</string>
+    <string name="part_fitted">Fitted</string>
+    <string name="part_fitted_on">On</string>
+    <string name="part_original">Original part, since %1$s</string>
+    <string name="part_fitted_odo">Odometer when fitted (optional)</string>
+    <string name="part_fitted_odo_hint">Odometer now: %1$s</string>
+    <string name="part_fitted_odo_error">Can\'t be more than the odometer now (%1$s)</string>
+    <string name="part_life">Usual life</string>
+    <string name="part_life_hint">Typical for a %1$s. Change it to match the manual or the warranty card; leave blank if it doesn\'t wear out that way.</string>
+    <string name="part_has_warranty">Has a warranty</string>
+    <string name="part_warranty_until">Warranty until</string>
+    <string name="part_years_from_fitting">%1$d yr</string>
+    <string name="part_note_hint">Shop, bill number, anything useful</string>
+    <string name="part_photo_label">Bill or warranty card</string>
+    <string name="part_status_good">Good</string>
+    <string name="part_fitted_ago">Fitted %1$s ago</string>
+    <string name="part_age_new">less than a month</string>
+    <string name="part_age_months">%1$d mo</string>
+    <string name="part_age_years">%1$d yr %2$d mo</string>
+    <string name="part_driven">%1$s since</string>
+    <string name="part_past_life">Past its usual life: check it soon</string>
+    <string name="part_change_in_one">Usually needs changing in about %1$s</string>
+    <string name="part_change_in_two">Usually needs changing in about %1$s or %2$s</string>
+    <plurals name="part_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="part_warranty_left">
+        <item quantity="one">Warranty until %1$s (%2$d day left)</item>
+        <item quantity="other">Warranty until %1$s (%2$d days left)</item>
+    </plurals>
+    <string name="part_warranty_today">Warranty ends today</string>
+    <string name="part_warranty_ended">Warranty ended on %1$s</string>
+    <string name="part_replaced_earlier">Replaced earlier</string>
+    <string name="part_replaced_line">%1$s: %2$s to %3$s</string>
+    <string name="tile_light_at">Fuel light at</string>
+    <string name="tile_refuel_by">Refuel by</string>
+    <string name="part_warranty_until_date">Warranty until %1$s</string>
+    <string name="hold_to_confirm">Hold to confirm</string>
+    <string name="hold_keep">Keep holding…</string>
+    <string name="entry_save_changes">Save changes</string>
+    <string name="settings_glass">Liquid Glass</string>
+    <string name="settings_glass_desc">See-through, layered panels. Turn off for solid cards, easier to read in bright sun.</string>
+    <string name="settings_ambient">Ambient light</string>
+    <string name="settings_ambient_desc">A soft glow in your vehicle’s colour behind every screen.</string>
+    <string name="settings_section_units">Units</string>
+    <string name="settings_distance">Distance</string>
+    <string name="settings_km">Kilometres</string>
+    <string name="settings_miles">Miles</string>
+    <string name="settings_units_note">Only changes how distances and fuel are shown and typed. Saved data, backups and sync stay the same.</string>
+    <string name="settings_volume">Fuel</string>
+    <string name="settings_litres">Litres</string>
+    <string name="settings_us_gal">US gallons</string>
+    <string name="settings_uk_gal">UK gallons</string>
+    <string name="settings_volume_note">With gallons, mileage is shown in mpg. US gallon 3.785 L, UK gallon 4.546 L.</string>
+    <string name="settings_change_units">Change units</string>
+    <string name="settings_switch_units">Switch units</string>
+    <string name="settings_us_gal_short">US gal</string>
+    <string name="settings_uk_gal_short">UK gal</string>
+    <string name="settings_units_preview">Every screen changes. For example %1$s becomes %2$s, and %3$s becomes %4$s.</string>
+    <string name="settings_units_same">These are the units you use now.</string>
+    <string name="tile_fuel_left_dual">Not shown for petrol + CNG: Fuel Log can\'t tell which fuel the car is using.</string>
+</resources>
