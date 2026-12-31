@@ -230,6 +230,7 @@ class MainActivity : ComponentActivity() {
                     composable("sync") { app.fuellog.ui.sync.SyncScreen(onBack = back) }
                 }
                 }
+                app.fuellog.update.UpdatePrompt()
                 val current by nav.currentBackStackEntryAsState()
                 BackHandler(enabled = carEntry != null && current?.id == carEntry) { finish() }
                 LaunchedEffect(carPage) {

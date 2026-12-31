@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Local sync only: a socket on the Wi-Fi or hotspot, and mDNS to find the other phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only to install a newer Fuel Log from GitHub, after a tap. Android asks before it installs. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
@@ -11,6 +13,7 @@
     <permission android:name="${applicationId}.permission.READ_CAR" android:protectionLevel="signature" />
 
     <application
+        android:usesCleartextTraffic="${cleartext}"
         android:name=".FuelLogApp"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
@@ -48,5 +51,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <receiver android:name=".update.Updater$Answer" android:exported="false" />
     </application>
 </manifest>

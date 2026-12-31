@@ -165,4 +165,25 @@
     <string name="settings_units_preview">Every screen changes. For example %1$s becomes %2$s, and %3$s becomes %4$s.</string>
     <string name="settings_units_same">These are the units you use now.</string>
     <string name="tile_fuel_left_dual">Not shown for petrol + CNG: Fuel Log can\'t tell which fuel the car is using.</string>
+    <string name="update_section">Updates</string>
+    <string name="update_title">Fuel Log %1$s is here</string>
+    <string name="update_you_have">You have %1$s. Your data stays as it is.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_close">Close</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_installing">Android asks you to install it. If it asks to allow installs from Fuel Log first, allow it, come back and tap Install.</string>
+    <string name="update_failed_internet">Couldn\'t reach GitHub. Check the internet and try again.</string>
+    <string name="update_failed_storage">Not enough free space. Remove some files or apps and try again.</string>
+    <string name="update_failed_refused">Android didn\'t install it. Download it from github.com/mrtanmaypandey/fuel-log instead.</string>
+    <string name="update_checking">Looking for a newer version…</string>
+    <string name="update_newest">Version %1$s. This is the newest.</string>
+    <string name="update_available">Version %1$s is out. You have %2$s.</string>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_to">Update to %1$s</string>
+    <string name="update_auto">Check automatically</string>
+    <string name="update_auto_desc">Once a day, Fuel Log asks GitHub if there\'s a newer version and tells you. Nothing about you or your vehicles is sent.</string>
+    <string name="update_install">Install</string>
 </resources>

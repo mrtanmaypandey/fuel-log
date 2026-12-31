@@ -159,4 +159,25 @@
     <string name="settings_units_preview">हर स्क्रीन बदलेगी। जैसे %1$s अब %2$s दिखेगा, और %3$s अब %4$s।</string>
     <string name="settings_units_same">आप अभी यही इकाइयाँ इस्तेमाल कर रहे हैं।</string>
     <string name="tile_fuel_left_dual">पेट्रोल + CNG के लिए नहीं दिखता: Fuel Log यह नहीं जान सकता कि गाड़ी कौन सा ईंधन चला रही है।</string>
+    <string name="update_section">अपडेट</string>
+    <string name="update_title">Fuel Log %1$s आ गया है</string>
+    <string name="update_you_have">आपके पास %1$s है। आपका डेटा जैसा है वैसा रहेगा।</string>
+    <string name="update_now">अपडेट करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_close">बंद करें</string>
+    <string name="update_try_again">फिर से करें</string>
+    <string name="update_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="update_installing">Android आपसे इंस्टॉल करने को पूछेगा। अगर वह Fuel Log से इंस्टॉल की अनुमति माँगे, तो अनुमति दें, वापस आएँ और इंस्टॉल करें दबाएँ।</string>
+    <string name="update_failed_internet">GitHub तक नहीं पहुँच सका। इंटरनेट देखें और फिर से करें।</string>
+    <string name="update_failed_storage">जगह कम है। कुछ फ़ाइलें या ऐप हटाएँ और फिर से करें।</string>
+    <string name="update_failed_refused">Android ने इसे इंस्टॉल नहीं किया। इसे github.com/mrtanmaypandey/fuel-log से डाउनलोड करें।</string>
+    <string name="update_checking">नया वर्शन देख रहा है…</string>
+    <string name="update_newest">वर्शन %1$s। यही सबसे नया है।</string>
+    <string name="update_available">वर्शन %1$s आ गया है। आपके पास %2$s है।</string>
+    <string name="update_version">वर्शन %1$s</string>
+    <string name="update_check">अपडेट देखें</string>
+    <string name="update_to">%1$s पर अपडेट करें</string>
+    <string name="update_auto">अपने आप देखें</string>
+    <string name="update_auto_desc">दिन में एक बार Fuel Log GitHub से पूछता है कि नया वर्शन है या नहीं, और आपको बताता है। आपके या आपकी गाड़ियों के बारे में कुछ नहीं भेजा जाता।</string>
+    <string name="update_install">इंस्टॉल करें</string>
 </resources>

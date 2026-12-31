@@ -132,6 +132,9 @@ fun SettingsScreen(onBack: () -> Unit, onSync: () -> Unit = {}, onImport: () -> 
 
                 DataSection(onSync = onSync, onImport = onImport) { Section(it) }
 
+                Section(stringResource(R.string.update_section))
+                app.fuellog.update.UpdateSection { t, d, c, f -> SwitchRow(t, d, c, f) }
+
                 Section(stringResource(R.string.settings_section_about))
                 Text(
                     stringResource(R.string.settings_about_text, version),

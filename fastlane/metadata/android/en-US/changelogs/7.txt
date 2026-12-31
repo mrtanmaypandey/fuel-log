@@ -1,0 +1,1 @@
+New: Fuel Log tells you when a new version is out and updates itself, after you tap Update. You can also check in Settings > Updates, or turn the daily check off.

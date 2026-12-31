@@ -18,10 +18,13 @@ android {
         applicationId = "fuellog.mileage"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4.0"
+        versionCode = 7
+        versionName = "1.4.1"
         // -PsideBySide installs as <applicationId>.test, next to the real app, for trying a build on demo data.
         if (project.hasProperty("sideBySide")) applicationIdSuffix = ".test"
+        // Where the app looks for a newer version. Empty means GitHub; only debug builds may point elsewhere, for testing.
+        buildConfigField("String", "UPDATE_FROM", "\"\"")
+        manifestPlaceholders["cleartext"] = "false"
     }
 
     // Release signing comes from keystore.properties (never committed). Without it, release builds are unsigned.
@@ -49,6 +52,15 @@ android {
     bundle { language { enableSplit = false } }
 
     buildTypes {
+        debug {
+            // Testing the update pop-up: -PupdateFrom=http://localhost:8000/latest.json looks there instead of GitHub,
+            // and -PnameSuffix=.1 makes a build that calls itself newer (1.4.0.1).
+            (project.findProperty("updateFrom") as String?)?.let {
+                buildConfigField("String", "UPDATE_FROM", "\"$it\"")
+                manifestPlaceholders["cleartext"] = "true"
+            }
+            (project.findProperty("nameSuffix") as String?)?.let { versionNameSuffix = it }
+        }
         release {
             isMinifyEnabled = true
             vcsInfo.include = false
@@ -63,7 +75,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 }
 
 kotlin {

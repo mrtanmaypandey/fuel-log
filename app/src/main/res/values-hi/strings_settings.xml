@@ -15,7 +15,7 @@
     <string name="settings_none">कोई नहीं</string>
     <string name="settings_restore">वापस लाएँ</string>
     <string name="settings_section_about">ऐप के बारे में</string>
-    <string name="settings_about_text">Fuel Log %1$s। सारा डेटा इसी फ़ोन में रहता है। न अकाउंट, न इंटरनेट, न विज्ञापन।</string>
+    <string name="settings_about_text">Fuel Log %1$s। सारा डेटा इसी फ़ोन में रहता है। न अकाउंट, न विज्ञापन, न ट्रैकिंग।</string>
 
     <string name="settings_section_backup">बैकअप</string>
     <string name="settings_backup_hint">सब कुछ आपकी चुनी हुई फ़ाइल में सेव करता है। नए फ़ोन पर या ऐप दोबारा इंस्टॉल करने के बाद इसे रिस्टोर करें।</string>
